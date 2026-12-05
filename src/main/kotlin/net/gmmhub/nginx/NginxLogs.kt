@@ -14,7 +14,8 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.openapi.util.Disposer
-import com.intellij.openapi.wm.ToolWindowAnchor
+import com.intellij.openapi.wm.ToolWindow
+import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.util.concurrency.AppExecutorUtil
 import java.io.File
@@ -36,7 +37,7 @@ internal sealed interface NginxLogSource {
 }
 
 internal object NginxLogs {
-    private const val TOOL_WINDOW_ID = "NGINX Logs"
+    const val TOOL_WINDOW_ID = "NGINX Logs"
     private const val INITIAL_BYTES = 64 * 1024L
     private const val POLL_MS = 500L
 
@@ -86,11 +87,8 @@ internal object NginxLogs {
 
     fun open(project: Project, source: NginxLogSource) {
         val manager = ToolWindowManager.getInstance(project)
-        val toolWindow = manager.getToolWindow(TOOL_WINDOW_ID)
-            ?: manager.registerToolWindow(TOOL_WINDOW_ID) {
-                anchor = ToolWindowAnchor.BOTTOM
-                canCloseContent = true
-            }
+        val toolWindow = manager.getToolWindow(TOOL_WINDOW_ID) ?: return
+        toolWindow.isAvailable = true
         val console = TextConsoleBuilderFactory.getInstance().createBuilder(project).apply { setViewer(true) }.console
         val content = toolWindow.contentManager.factory.createContent(console.component, source.title, false)
         content.setDisposer(console)
@@ -133,4 +131,11 @@ internal object NginxLogs {
         handler.startNotify()
         Disposer.register(console, Disposable { handler.destroyProcess() })
     }
+}
+
+/** The NGINX Logs tool window stays hidden until a log is followed; its tabs are added by [NginxLogs.open]. */
+class NginxLogsToolWindowFactory : ToolWindowFactory {
+    override fun shouldBeAvailable(project: Project): Boolean = false
+
+    override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) = Unit
 }

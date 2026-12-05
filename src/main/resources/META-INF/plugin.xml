@@ -118,6 +118,8 @@
         <defaultLiveTemplates file="/liveTemplates/NGINX.xml"/>
         <liveTemplateContext contextId="NGINX" implementation="net.gmmhub.nginx.NginxTemplateContextType"/>
         <notificationGroup id="NGINX Config (GMM)" displayType="BALLOON"/>
+        <toolWindow id="NGINX Logs" anchor="bottom" canCloseContents="true"
+                    factoryClass="net.gmmhub.nginx.NginxLogsToolWindowFactory"/>
     </extensions>
 
     <actions>
