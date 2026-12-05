@@ -1,0 +1,22 @@
+{
+  "name": "nginx",
+  "version": "0.0.1",
+  "contributes": {
+    "languages": [
+      {
+        "id": "nginx",
+        "aliases": ["NGINX", "nginx"],
+        "extensions": [".nginx", ".nginxconf"],
+        "filenames": ["nginx.conf", "fastcgi_params", "fastcgi.conf", "scgi_params", "uwsgi_params", "proxy_params"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "nginx",
+        "scopeName": "source.nginx",
+        "path": "./syntaxes/nginx.tmLanguage.json"
+      }
+    ]
+  }
+}

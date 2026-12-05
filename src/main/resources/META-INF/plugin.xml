@@ -1,0 +1,124 @@
+<idea-plugin url="https://github.com/JuanTorchia/gmm-nginx-jetbrains">
+    <id>net.gmmhub.nginx</id>
+    <name>NGINX Config (GMM)</name>
+    <vendor email="me@juanchi.dev" url="https://gmmhub.net/">GMM Software Solutions</vendor>
+
+    <description><![CDATA[
+    nginx configuration support that actually lints, free. Catch the mistakes <code>nginx -t</code> would refuse
+    (a directive in the wrong block, the wrong number of arguments, <code>proxy_pass</code> without a scheme,
+    an unclosed <code>{</code>) while you type, with the official nginx.org documentation one hover away.
+    <br/><br/>
+    Features:
+    <ul>
+      <li>Validation against a catalog of all 841 directives of nginx and its official modules: unknown
+          directives, directives in the wrong context (<code>http</code>, <code>server</code>, <code>location</code>,
+          <code>upstream</code>, <code>stream</code>, <code>mail</code>, <code>if</code>, …), wrong argument counts,
+          block structure, <code>proxy_pass</code> schemes and missing certificate files. Third-party module
+          directives (Lua/OpenResty, headers-more, Brotli, …) are known, and you can add your own.</li>
+      <li>Security lint inspired by gixy: <code>alias</code> traversal, <code>add_header</code> headers dropped by
+          inheritance, Host header spoofing, <code>allow</code> without <code>deny all</code>, unanchored regex
+          locations, <code>if</code> in <code>location</code>, missing <code>default_server</code> and more.</li>
+      <li>TLS lint against the Mozilla Server Side TLS profiles (intermediate or modern): weak protocols, ciphers
+          and DH parameters, HSTS, OCSP stapling without a resolver, cipher order and session tickets.</li>
+      <li>Certificates behind <code>ssl_certificate</code>, <code>ssl_certificate_key</code> and
+          <code>ssl_trusted_certificate</code>: hover with subject, SANs, issuer and expiry, and diagnostics for
+          expired or expiring certificates, keys that do not match, names outside the SANs and incomplete chains.
+          Private keys are never shown.</li>
+      <li>Quick fixes (Alt+Enter): the profile's protocols and HSTS max-age, ignore an unknown directive for the
+          project, turn a rule off, or suppress it on one line with <code># gmm-lint-disable-next-line</code>.</li>
+      <li>Context-aware completion: only the directives valid in the current block, <code>on | off</code> choices,
+          and the upstreams of the file after <code>proxy_pass</code>, <code>fastcgi_pass</code>, <code>grpc_pass</code>, ….</li>
+      <li>Hover documentation from nginx.org: syntax, default, contexts, module, the version it appeared in and an
+          NGINX Plus badge.</li>
+      <li>Go to the upstream behind <code>proxy_pass</code>, and Ctrl+Click on <code>include</code> paths and
+          certificate files.</li>
+      <li>Reformat Code with the language server's formatter.</li>
+      <li>Structure view, breadcrumbs and folding by block.</li>
+      <li>48 live templates: reverse proxy, static site, SPA, PHP-FPM, WebSocket, gRPC, redirects, security
+          headers, HSTS, CORS, Mozilla TLS, OCSP, rate limiting, caching, JSON logs, stream proxy and more.</li>
+      <li><i>Tools | NGINX | Test Configuration (nginx -t)</i> runs your local nginx on the file or the project's
+          <code>nginx.conf</code> and jumps to the line it blames.</li>
+      <li>Works with the <a href="https://plugins.jetbrains.com/plugin/30727-x-509-certificate-viewer">CertView X.509</a>
+          plugin when it is installed: <i>Open in CertView</i> above every certificate directive.</li>
+      <li>Syntax highlighting for every nginx file, including <code>sites-available/*</code>,
+          <code>conf.d/*.conf</code> and Docker <code>*.conf.template</code> files.</li>
+    </ul>
+    Files are recognized by name (<code>nginx.conf</code>, <code>nginx*.conf</code>, <code>*.nginx</code>,
+    <code>fastcgi_params</code>, <code>proxy_params</code>, …), by location (<code>sites-available/</code>,
+    <code>sites-enabled/</code>, <code>conf.d/*.conf</code>, <code>*.conf.template</code>, an <code>nginx/</code>
+    folder) when the content looks like nginx, and by content in other <code>.conf</code> files that no other plugin
+    claims. Apache configs in the same folders are left alone.
+    <br/><br/>
+    Team settings (directives of the modules your nginx is built with, Mozilla TLS profile) are stored in
+    <code>.idea/gmm-nginx.xml</code>, so they can be committed.
+    <br/><br/>
+    Powered by the same language server as the
+    <a href="https://marketplace.visualstudio.com/items?itemName=gmm.gmm-nginx-vscode">NGINX Config extension for VS Code</a>
+    (also on <a href="https://open-vsx.org/extension/gmm/gmm-nginx-vscode">Open VSX</a>), so the rules are
+    the same in both editors.
+    <br/><br/>
+    <b>Requirements:</b> <a href="https://nodejs.org/">Node.js</a> (current LTS) must be installed: it runs the
+    language server. The plugin uses <code>node</code> from PATH, or the executable set in
+    <i>Settings | Languages &amp; Frameworks | NGINX</i>. Without Node.js, only syntax highlighting and live
+    templates work, and the IDE shows a warning with a link to that page.
+    <br/><br/>
+    Product page: <a href="https://gmmhub.net/products/nginx-config-vscode?utm_source=jetbrains-marketplace&amp;utm_medium=listing&amp;utm_campaign=listing-links-202611&amp;utm_content=nginx-jetbrains-product">gmmhub.net</a> ·
+    Source and issues: <a href="https://github.com/JuanTorchia/gmm-nginx-jetbrains">GitHub</a>
+    <br/><br/>
+    Need help with nginx in your team's workflow?
+    <a href="https://gmmhub.net/work-with-gmm?utm_source=jetbrains-marketplace&amp;utm_medium=listing&amp;utm_campaign=listing-links-202611&amp;utm_content=nginx-jetbrains-work">See how to work with GMM</a>.
+    ]]></description>
+
+    <change-notes><![CDATA[
+    <b>0.1.0</b> - first release
+    <ul>
+      <li>Bundles the NGINX Config language server 0.3.0: validation, security and TLS lint, certificate insights,
+          completion, hover, upstream and include navigation, formatting, structure view and folding.</li>
+      <li>Syntax highlighting and file detection for <code>nginx.conf</code>, <code>sites-available/*</code>,
+          <code>conf.d/*.conf</code> and <code>*.conf.template</code>.</li>
+      <li>48 live templates, <i>Test Configuration (nginx -t)</i>, quick fixes, per-project settings and
+          CertView integration.</li>
+    </ul>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lsp</depends>
+    <depends>org.jetbrains.plugins.textmate</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <platform.lsp.integrationProvider implementation="net.gmmhub.nginx.NginxLspIntegrationProvider"/>
+        <!-- Exact names beat extension mappings such as other plugins claiming *.conf. -->
+        <fileType name="textmate"
+                  fileNames="nginx.conf;fastcgi_params;fastcgi.conf;scgi_params;uwsgi_params;proxy_params"
+                  patterns="nginx*.conf;*.nginx;*.nginxconf"/>
+        <fileTypeOverrider implementation="net.gmmhub.nginx.NginxFileTypeOverrider"/>
+        <textmate.bundleProvider implementation="net.gmmhub.nginx.NginxTextMateBundleProvider"/>
+        <!-- TextMate ignores filenamePatterns; this applies the nginx grammar to every detected file. -->
+        <lang.syntaxHighlighterFactory language="textmate" order="first"
+                                       implementationClass="net.gmmhub.nginx.NginxSyntaxHighlighterFactory"/>
+        <projectConfigurable parentId="language"
+                             instance="net.gmmhub.nginx.NginxConfigurable"
+                             id="net.gmmhub.nginx.settings"
+                             displayName="NGINX"/>
+        <defaultLiveTemplates file="/liveTemplates/NGINX.xml"/>
+        <liveTemplateContext contextId="NGINX" implementation="net.gmmhub.nginx.NginxTemplateContextType"/>
+        <notificationGroup id="NGINX Config (GMM)" displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <group id="net.gmmhub.nginx.Tools" text="NGINX" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="net.gmmhub.nginx.TestConfiguration" class="net.gmmhub.nginx.NginxTestConfigurationAction"
+                    text="Test Configuration (nginx -t)"
+                    description="Run nginx -t on the current file or the project's nginx.conf"/>
+            <action id="net.gmmhub.nginx.RestartServer" class="net.gmmhub.nginx.NginxRestartServerAction"
+                    text="Restart NGINX Language Server"
+                    description="Stop the NGINX language server and start it again"/>
+        </group>
+        <action id="net.gmmhub.nginx.TestConfigurationPopup" class="net.gmmhub.nginx.NginxTestConfigurationAction"
+                text="Test nginx Configuration" description="Run nginx -t on this nginx configuration">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
