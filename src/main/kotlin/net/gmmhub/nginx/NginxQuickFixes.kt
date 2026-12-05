@@ -12,10 +12,11 @@ import org.eclipse.lsp4j.Diagnostic
 internal object NginxQuickFixes {
     private val UNKNOWN_DIRECTIVE = Regex("""^Unknown directive "([^"]+)"""")
 
-    fun forDiagnostic(diagnostic: Diagnostic): List<IntentionAction> {
+    /** [message] is the diagnostic text; lsp4j changed the type of `Diagnostic.message` in 2026.3. */
+    fun forDiagnostic(diagnostic: Diagnostic, message: String): List<IntentionAction> {
         val code = diagnostic.code?.left ?: return emptyList()
         if (code == "unknown-directive") {
-            val name = UNKNOWN_DIRECTIVE.find(diagnostic.message)?.groupValues?.get(1) ?: return emptyList()
+            val name = UNKNOWN_DIRECTIVE.find(message)?.groupValues?.get(1) ?: return emptyList()
             return listOf(IgnoreDirectiveFix(name))
         }
         if (!isLintRule(code)) return emptyList()

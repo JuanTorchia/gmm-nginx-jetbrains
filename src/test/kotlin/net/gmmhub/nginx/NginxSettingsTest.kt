@@ -54,3 +54,20 @@ class NginxSettingsTest {
         assertTrue(message, message.contains("Settings | Languages & Frameworks | NGINX"))
     }
 }
+
+class NginxQuickFixesTest {
+    private fun diagnostic(code: String) = org.eclipse.lsp4j.Diagnostic().apply {
+        setCode(code)
+        range = org.eclipse.lsp4j.Range(org.eclipse.lsp4j.Position(3, 0), org.eclipse.lsp4j.Position(3, 5))
+    }
+
+    @Test
+    fun `offers fixes by rule`() {
+        val unknown = NginxQuickFixes.forDiagnostic(diagnostic("unknown-directive"), """Unknown directive "lua_foo". It is not part of nginx""")
+        assertEquals(listOf("Ignore unknown directive 'lua_foo' in this project"), unknown.map { it.text })
+        val tls = NginxQuickFixes.forDiagnostic(diagnostic("tls-weak-cipher"), "Weak cipher")
+        assertEquals(listOf("Suppress 'tls-weak-cipher' on this line", "Turn off rule 'tls-weak-cipher' in all projects"), tls.map { it.text })
+        assertEquals(listOf("Suppress 'cert-expired' on this line"), NginxQuickFixes.forDiagnostic(diagnostic("cert-expired"), "Expired").map { it.text })
+        assertTrue(NginxQuickFixes.forDiagnostic(diagnostic("invalid-args"), "Invalid").isEmpty())
+    }
+}

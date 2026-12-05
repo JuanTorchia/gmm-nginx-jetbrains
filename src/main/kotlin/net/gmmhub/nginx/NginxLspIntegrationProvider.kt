@@ -2,6 +2,7 @@ package net.gmmhub.nginx
 
 import com.google.gson.JsonPrimitive
 import com.intellij.codeInsight.intention.IntentionAction
+import com.intellij.lang.annotation.AnnotationHolder
 import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.notification.NotificationAction
 import com.intellij.notification.NotificationGroupManager
@@ -12,10 +13,11 @@ import com.intellij.openapi.options.ShowSettingsUtil
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.util.Key
+import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.platform.lsp.api.LspClientManager
 import com.intellij.platform.lsp.api.LspIntegrationProvider
-import com.intellij.platform.lsp.api.LspServer
+import com.intellij.platform.lsp.api.LspClient
 import com.intellij.platform.lsp.api.ProjectWideLspClientDescriptor
 import com.intellij.platform.lsp.api.customization.LspCodeLensCustomizer
 import com.intellij.platform.lsp.api.customization.LspCodeLensSupport
@@ -134,8 +136,12 @@ private class NginxLspClientDescriptor(
 
             override fun getTooltip(diagnostic: Diagnostic): String = NginxMessages.forJetBrains(super.getTooltip(diagnostic))
 
-            override fun customizeQuickFixes(diagnostic: Diagnostic, quickFixes: List<IntentionAction>): List<IntentionAction> =
-                quickFixes + NginxQuickFixes.forDiagnostic(diagnostic)
+            override fun createAnnotation(
+                holder: AnnotationHolder,
+                diagnostic: Diagnostic,
+                textRange: TextRange,
+                quickFixes: List<IntentionAction>,
+            ) = super.createAnnotation(holder, diagnostic, textRange, quickFixes + NginxQuickFixes.forDiagnostic(diagnostic, getMessage(diagnostic)))
         }
 
         // The server only sends "Open in CertView" lenses when CertView is installed (see getWorkspaceConfiguration).
@@ -145,14 +151,14 @@ private class NginxLspClientDescriptor(
                 return codeLens.command?.command != NginxCertView.OPEN_COMMAND || NginxCertView.isInstalled()
             }
 
-            override fun codeLensClicked(server: LspServer, file: VirtualFile, command: Command, event: MouseEvent?) {
-                if (!openInCertView(command)) super.codeLensClicked(server, file, command, event)
+            override fun codeLensClicked(lspClient: LspClient, contextFile: VirtualFile, command: Command, mouseEvent: MouseEvent?) {
+                if (!openInCertView(command)) super.codeLensClicked(lspClient, contextFile, command, mouseEvent)
             }
         }
 
         override val commandsCustomizer: LspCommandsCustomizer = object : LspCommandsSupport() {
-            override fun executeCommand(server: LspServer, contextFile: VirtualFile, command: Command) {
-                if (!openInCertView(command)) super.executeCommand(server, contextFile, command)
+            override fun executeCommand(lspClient: LspClient, contextFile: VirtualFile, command: Command) {
+                if (!openInCertView(command)) super.executeCommand(lspClient, contextFile, command)
             }
         }
     }
