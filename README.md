@@ -49,6 +49,12 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
   *Open in CertView* appears above certificate directives.
 - **Syntax highlighting** from the VS Code extension's TextMate grammar.
 
+![Diagnostics, security and TLS lint](screenshots/01-diagnostics.png)
+
+![Docker template detected as nginx](screenshots/02-docker-template.png)
+
+`demo/` reproduces these screenshots in `./gradlew runIde`.
+
 ## Requirements
 
 - A JetBrains IDE 2026.1.4 or later with the platform LSP support (IntelliJ IDEA, PyCharm, WebStorm, GoLand, …).
@@ -89,6 +95,8 @@ another plugin claims stay with that plugin.
 
 Saving restarts the language server in every open project. *Tools | NGINX | Restart NGINX Language Server* does it
 by hand, for example after installing Node.js.
+
+![Settings](screenshots/03-settings.png)
 
 ## Development
 
