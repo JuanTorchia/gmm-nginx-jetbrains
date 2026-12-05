@@ -20,7 +20,7 @@ reports a parser false positive on `try_files $uri =404;`; most of Pro's changel
 
 ## What Pro charges for, and where we stand
 
-Legend: **Yes** = covered free in 0.1.0 · **Partial** = covered in part · **Gap** = not yet.
+Legend: **Yes** = covered free in 0.1.0 · **Partial** = covered in part · **Left out** = deliberately not done (see below).
 
 ### Security analysis
 
@@ -32,19 +32,21 @@ Legend: **Yes** = covered free in 0.1.0 · **Partial** = covered in part · **Ga
 | Weak SSL/TLS | **Yes** | 10 rules against the Mozilla intermediate/modern profile, with quick fixes |
 | Version disclosure | **Yes** | `sec-server-tokens` |
 | Header inheritance (`add_header` dropped in nested blocks) | **Yes** | `sec-add-header-inheritance` |
-| Host header spoofing / SSRF via `$host` | **Partial** | `sec-host-spoofing` covers `proxy_pass http://$host` and redirects; no general SSRF/open-proxy rule |
-| Origins / CORS validators, CORS wildcard with credentials | **Gap** | Needs a server rule |
-| `http2_misdirected_request`, stale DNS cache (`proxy_pass` with hostname and no `resolver`) | **Gap** | Needs server rules |
+| Host header spoofing / SSRF via `$host` | **Yes** | `sec-host-spoofing` covers `proxy_pass http://$host` and redirects. A general SSRF/open-proxy rule for arbitrary variables needs data-flow analysis and is left out on purpose (false positives) |
+| Origins / CORS validators, CORS wildcard with credentials | **Yes** | `sec-cors-credentials`: `*` or echoed `$http_origin` with credentials |
+| Stale DNS cache (`proxy_pass` with a host name) | **Yes** | `sec-stale-dns` |
+| `http2_misdirected_request` | **Left out** | Only relevant to a narrow connection-reuse case on shared certificates; not worth a rule |
 | SSL certificate path existence | **Yes** | `missing-certificate` |
-| `autoindex on` | **Gap** | Trivial server rule |
-| HTTPS to HTTP downgrade | **Gap** | Needs a server rule |
-| Security headers | **Partial** | Inheritance is checked; no "missing CSP / X-Content-Type-Options" rule (the `security-headers` live template adds them) |
+| `autoindex on` | **Yes** | `sec-autoindex` (whole `http`/`server`; a download `location` is fine) |
+| HTTPS to HTTP downgrade | **Yes** | `sec-https-downgrade` |
+| Security headers | **Partial** | Inheritance is checked and the `security-headers` live template adds them; a "missing CSP" rule is left out because most sites set it in the app, so it would fire everywhere |
 | Unanchored regex locations | **Yes** | `sec-unanchored-regex` (not in Pro's list: we beat it here) |
 | `allow` without `deny all`, no `default_server`, `valid_referers none`, `add_header Content-Type` | **Yes** | Not in Pro's published list |
-| ReDoS detection in regexes | **Gap** | Needs a server rule |
-| CVE advisor for the target nginx version | **Gap** | Needs an nginx version setting and a CVE table in the server |
-| Session-cookie scope, `proxy_pass` URL normalization | **Gap** | Needs server rules |
-| Deprecated directives, unused upstream, circular include, conflicting locations, performance audit | **Gap** | Needs server rules (the catalog already knows versions) |
+| ReDoS detection in regexes | **Yes** | `sec-redos`: nested quantifiers and overlapping alternatives in `location`, `if`, `rewrite`, `map`, `server_name`, `valid_referers` |
+| CVE advisor for the target nginx version | **Yes** | `sec-cve`: all nginx.org advisories (regenerated weekly), version from `nginx -v` or the settings, reported on the directive that enables the vulnerable feature |
+| Session-cookie scope, `proxy_pass` URL normalization | **Left out** | Cookie scope is set by the application, not nginx; URL normalization depends on the backend and is mostly intentional |
+| Unused upstream | **Yes** | `unused-upstream` hint in self-contained configs |
+| Deprecated directives, circular include, conflicting locations, performance audit | **Partial** | Unknown and removed directives are reported by validation; the rest is left out for now (low value, many false positives without the full include tree) |
 | Certificate insights: expiry, key mismatch, SAN mismatch, chain order | **Yes** | Not in Pro at all: we beat it here |
 | Suppress a finding on one line | **Yes** | `# gmm-lint-disable-next-line <rule>` and an Alt+Enter fix |
 
@@ -53,9 +55,9 @@ Legend: **Yes** = covered free in 0.1.0 · **Partial** = covered in part · **Ga
 | Pro feature | GMM | Notes |
 |---|---|---|
 | `nginx -t` with a local binary, clickable error location | **Yes** | *Tools \| NGINX \| Test Configuration (nginx -t)*, editor and project view context menus |
-| `nginx -t` inside a running Docker container / compose service | **Gap** | IDE-side work in this plugin |
-| Operations tool window: error log, access log, modules | **Gap** | IDE-side work; out of MVP scope |
-| Inspection target nginx version | **Gap** | Comes with the CVE advisor |
+| `nginx -t` inside a running Docker container / compose service | **Yes** | Docker image with the config mounted read-only, or `docker exec` in a running container (compose services are containers too) |
+| Operations tool window: error log, access log, modules | **Partial** | *Follow nginx Log…* tails `error_log`/`access_log` files or a container's output; a modules tab is left out (`nginx -V` output is in Test Configuration's terminal when needed) |
+| Inspection target nginx version | **Yes** | *nginx version* setting, or `nginx -v` |
 
 ### Completion and documentation
 
@@ -63,10 +65,10 @@ Legend: **Yes** = covered free in 0.1.0 · **Partial** = covered in part · **Ga
 |---|---|---|
 | Context-aware completion | **Yes** | 841 directives of nginx and its official modules (Pro claims 1090+, counting third-party modules) |
 | Value completion (`on`/`off` …) | **Yes** | Choices from the catalog; upstream names after `*_pass` |
-| `@named` location completion | **Partial** | Navigation works; completion does not list named locations |
+| `@named` location completion | **Yes** | After `@` |
 | Quick documentation for directives with nginx.org link | **Yes** | Hover with syntax, default, contexts, module, version, NGINX Plus badge |
-| Quick documentation for variables (`$bytes_sent` …) | **Gap** | The server catalog has directives only |
-| Parameter Info and inlay hints for arguments | **Gap** | Server has no signature help or inlay hints |
+| Quick documentation for variables (`$bytes_sent` …) | **Yes** | All 258 embedded variables from nginx.org, plus where your own are set; completion after `$` |
+| Parameter Info and inlay hints for arguments | **Yes** | From the nginx.org syntax |
 
 ### Navigation and refactoring
 
@@ -74,24 +76,26 @@ Legend: **Yes** = covered free in 0.1.0 · **Partial** = covered in part · **Ga
 |---|---|---|
 | Go to Definition | **Yes** | Upstreams (same file or workspace), `@named` locations, `include` files and globs |
 | Breadcrumbs, structure view, Go to Symbol in file | **Yes** | From document symbols |
-| Find Usages, Rename (upstreams, variables, named locations), Safe Delete | **Gap** | Server has no references/rename yet (`navigation/references.ts` exists internally) |
-| Call hierarchy, gutter reference counts | **Gap** | Same |
+| Find Usages, Rename (upstreams, variables, named locations) | **Yes** | Upstreams and variables across workspace files; built-in variables are protected |
+| Safe Delete | **Left out** | Find Usages plus the `unused-upstream` hint cover it |
+| Call hierarchy, gutter reference counts | **Left out** | nginx configs have no call graph; low value |
 
 ### Intentions and templates
 
 | Pro feature | GMM | Notes |
 |---|---|---|
 | 30+ live templates | **Yes** | 48 live templates (beats Pro) |
-| Intentions: extract/inline include, IPv6 listen, add SSL redirect, optimize static files, move server block | **Gap** | Server code actions are quick fixes only; `redirect-https`, `static-cache`, `server-ssl` templates cover part of it |
+| Intentions: extract/inline include, IPv6 listen, add SSL redirect | **Yes** | Refactorings from the language server |
+| Intentions: optimize static files, move/copy server block | **Left out** | The `static-cache` live template covers the first; moving blocks is plain editing |
 | Quick fixes for findings | **Yes** | TLS fixes from the server, plus ignore directive / disable rule / suppress on line from the plugin |
-| Postfix completion, Surround With, sort intentions, spellchecking | **Gap** | Low value |
+| Postfix completion, Surround With, sort intentions, spellchecking | **Left out** | Low value for config files; the IDE spellchecker already checks comments |
 
 ### Formatting and appearance
 
 | Pro feature | GMM | Notes |
 |---|---|---|
 | Reformat Code | **Yes** | Free here (Pro-only in meanmail's plugins); never joins or deletes lines |
-| Column alignment in `map`, `geo`, `types` | **Gap** | Server formatter only re-indents |
+| Column alignment in `map`, `geo`, `types` | **Yes** | Also `split_clients`; setting to turn it off |
 | Customizable colors | **Partial** | TextMate scopes follow the IDE color scheme; no nginx-specific color page |
 
 ### Beyond standard nginx
@@ -101,34 +105,28 @@ Legend: **Yes** = covered free in 0.1.0 · **Partial** = covered in part · **Ga
 | Custom directive definitions shared with the team | **Yes** | *Ignored directives* for this project in `.idea/gmm-nginx.xml`, plus an Alt+Enter fix on unknown directives |
 | Docker `*.conf.template` with `${VAR}` | **Yes** | Detected and highlighted; placeholders are not reported; TLS lint skips envsubst values |
 | OpenResty/Lua, headers-more, Brotli, GeoIP2, VTS, ModSecurity directives | **Yes** | Always known; Lua blocks are skipped verbatim |
-| Lua syntax errors, Lua fragment editing | **Gap** | Lua is highlighted by the grammar only |
+| Lua syntax errors, Lua fragment editing | **Left out** | Needs a Lua parser; OpenResty users usually have a Lua plugin. Lua blocks are highlighted and skipped safely |
 | CertView integration | **Yes** | *Open in CertView* above certificate directives when CertView X.509 is installed (unique to us) |
 
 ## Summary
 
-Free in GMM today, paid in Pro: security lint (the core gixy rules), TLS lint with quick fixes, `nginx -t`,
-context-aware completion, directive documentation, formatting, go to definition, breadcrumbs, live templates,
-team-shared custom directives, Docker templates and third-party module directives. On top of that we ship
-certificate insights and CertView integration, which neither meanmail plugin has.
+Everything Pro sells that a config editor needs is free here: security lint (gixy rules plus CORS, downgrade,
+stale DNS, autoindex, ReDoS), a CVE advisor, TLS lint with quick fixes, `nginx -t` locally or in Docker, log
+following, context-aware completion, directive and variable documentation, Parameter Info and inlay hints, Find
+Usages and Rename, refactorings, a formatter with value alignment, live templates, team-shared custom directives,
+Docker templates and third-party module directives. On top of that we ship certificate insights and CertView
+integration, which neither meanmail plugin has.
 
-## Gaps we cannot close in this plugin today
+## Left out, and why
 
-All of these need work in the shared language server
-([gmm-nginx-vscode](https://github.com/JuanTorchia/gmm-nginx-vscode)), which then reaches VS Code and JetBrains at
-once, or are IDE-side features beyond the MVP:
-
-1. **Language server rules**: `autoindex on`, CORS wildcard with credentials, HTTPS-to-HTTP downgrade,
-   stale DNS (`proxy_pass` hostname without `resolver`), `http2_misdirected_request`, missing security headers,
-   ReDoS in regexes, unused upstream, circular include, conflicting locations, deprecated directives.
-   Cheapest first: `autoindex`, CORS, stale DNS, unused upstream.
-2. **CVE advisor**: an nginx version setting plus a CVE table keyed by version.
-3. **Find Usages / Rename / Safe Delete** for upstreams, variables and named locations: `references` and `rename`
-   in the server.
-4. **Variable documentation** and named-location completion: a variables catalog in the server.
-5. **Parameter Info / inlay hints**: signature help in the server.
-6. **Refactoring intentions** (extract/inline include, IPv6 listen, SSL redirect): server code actions.
-7. **Column alignment** in `map`/`geo`/`types` in the formatter.
-8. **IDE-side**: `nginx -t` in Docker containers, an operations tool window with logs and modules, Lua editing.
+- General SSRF / open-proxy detection through variables: needs data-flow analysis; would be noisy.
+- `http2_misdirected_request`, session-cookie scope, `proxy_pass` URL normalization: narrow or application-side.
+- Missing-CSP rule, circular include, conflicting locations, performance audit: high false-positive rate without
+  the full include tree; low value.
+- Safe Delete, call hierarchy, gutter reference counts, postfix completion, Surround With, sort intentions,
+  move/copy server block: little value in config files.
+- Lua syntax errors and Lua fragment editing: needs a Lua parser; Lua stays highlighted and safely skipped.
+- Modules tab of an operations window: `nginx -V` is one terminal command away.
 
 ## Sources
 

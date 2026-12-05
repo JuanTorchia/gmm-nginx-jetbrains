@@ -29,6 +29,13 @@ class NginxSettings : SimplePersistentStateComponent<NginxSettings.SettingsState
         var certificatesOutsideProject by property(false)
         var completionEnabled by property(true)
         var certViewCodeLens by property(true)
+        var cveEnabled by property(true)
+        var nginxVersion by string()
+        var parameterHints by property(true)
+        var alignValues by property(true)
+        var testRunner by string(TEST_RUNNER_LOCAL)
+        var dockerImage by string(DEFAULT_DOCKER_IMAGE)
+        var dockerContainer by string()
     }
 
     /** Node.js executable; empty means "find node on PATH". */
@@ -132,6 +139,51 @@ class NginxSettings : SimplePersistentStateComponent<NginxSettings.SettingsState
             state.certViewCodeLens = value
         }
 
+    /** Check the nginx version against the nginx.org security advisories (`sec-cve`). */
+    var cveEnabled: Boolean
+        get() = state.cveEnabled
+        set(value) {
+            state.cveEnabled = value
+        }
+
+    /** nginx version for the CVE check; empty means ask `nginx -v`. */
+    var nginxVersion: String
+        get() = state.nginxVersion.orEmpty()
+        set(value) {
+            state.nginxVersion = value.trim().ifEmpty { null }
+        }
+
+    var parameterHints: Boolean
+        get() = state.parameterHints
+        set(value) {
+            state.parameterHints = value
+        }
+
+    var alignValues: Boolean
+        get() = state.alignValues
+        set(value) {
+            state.alignValues = value
+        }
+
+    /** Where Test Configuration runs nginx: [TEST_RUNNER_LOCAL], [TEST_RUNNER_DOCKER_IMAGE] or [TEST_RUNNER_DOCKER_CONTAINER]. */
+    var testRunner: String
+        get() = state.testRunner?.takeIf { it in TEST_RUNNERS } ?: TEST_RUNNER_LOCAL
+        set(value) {
+            state.testRunner = value.takeIf { it in TEST_RUNNERS } ?: TEST_RUNNER_LOCAL
+        }
+
+    var dockerImage: String
+        get() = state.dockerImage?.takeIf { it.isNotBlank() } ?: DEFAULT_DOCKER_IMAGE
+        set(value) {
+            state.dockerImage = value.trim().ifEmpty { DEFAULT_DOCKER_IMAGE }
+        }
+
+    var dockerContainer: String
+        get() = state.dockerContainer.orEmpty()
+        set(value) {
+            state.dockerContainer = value.trim().ifEmpty { null }
+        }
+
     /** Disables one TLS or security rule everywhere. */
     fun disableRule(code: String) {
         when {
@@ -169,6 +221,11 @@ class NginxSettings : SimplePersistentStateComponent<NginxSettings.SettingsState
         ),
         "completion" to mapOf("enable" to completionEnabled),
         "certView" to mapOf("codeLens" to (certViewCodeLens && certViewInstalled)),
+        "cve" to mapOf("enable" to cveEnabled),
+        "version" to nginxVersion,
+        "executablePath" to nginxPath,
+        "inlayHints" to mapOf("parameterNames" to parameterHints),
+        "format" to mapOf("alignValues" to alignValues),
     )
 
     companion object {
@@ -190,8 +247,20 @@ class NginxSettings : SimplePersistentStateComponent<NginxSettings.SettingsState
         val SECURITY_RULES = listOf(
             "sec-alias-traversal", "sec-add-header-inheritance", "sec-host-spoofing", "sec-server-tokens",
             "sec-if-in-location", "sec-allow-without-deny", "sec-no-default-server", "sec-valid-referers-none",
-            "sec-add-header-content-type", "sec-unanchored-regex",
+            "sec-add-header-content-type", "sec-unanchored-regex", "sec-autoindex", "sec-cors-credentials",
+            "sec-https-downgrade", "sec-stale-dns", "sec-redos", "sec-cve",
         )
+
+        const val TEST_RUNNER_LOCAL = "local"
+        const val TEST_RUNNER_DOCKER_IMAGE = "docker-image"
+        const val TEST_RUNNER_DOCKER_CONTAINER = "docker-container"
+        val TEST_RUNNERS: Map<String, String> = linkedMapOf(
+            TEST_RUNNER_LOCAL to "Local nginx",
+            TEST_RUNNER_DOCKER_IMAGE to "Docker image (mounts the config read-only)",
+            TEST_RUNNER_DOCKER_CONTAINER to "Running Docker container (docker exec)",
+        )
+        const val DEFAULT_DOCKER_IMAGE = "nginx:stable-alpine"
+
 
         private val SEPARATORS = Regex("""[\s,;]+""")
 

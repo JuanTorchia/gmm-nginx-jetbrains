@@ -16,8 +16,15 @@
           block structure, <code>proxy_pass</code> schemes and missing certificate files. Third-party module
           directives (Lua/OpenResty, headers-more, Brotli, …) are known, and you can add your own.</li>
       <li>Security lint inspired by gixy: <code>alias</code> traversal, <code>add_header</code> headers dropped by
-          inheritance, Host header spoofing, <code>allow</code> without <code>deny all</code>, unanchored regex
-          locations, <code>if</code> in <code>location</code>, missing <code>default_server</code> and more.</li>
+          inheritance, Host header spoofing, CORS that allows any origin with credentials, HTTPS servers that
+          redirect to http://, host names in <code>proxy_pass</code> resolved only at startup, <code>autoindex</code>,
+          <code>allow</code> without <code>deny all</code>, unanchored regex locations, <code>if</code> in
+          <code>location</code>, missing <code>default_server</code> and more.</li>
+      <li>ReDoS detection: regexes in <code>location</code>, <code>if</code>, <code>rewrite</code>, <code>map</code>
+          and <code>server_name</code> that backtrack exponentially.</li>
+      <li>CVE advisor: your nginx version (from <code>nginx -v</code> or the settings) checked against every nginx.org
+          security advisory, reported on the directive that turns the vulnerable feature on (HTTP/2, HTTP/3,
+          <code>resolver</code>, <code>mp4</code>, …) with the release that fixes it.</li>
       <li>TLS lint against the Mozilla Server Side TLS profiles (intermediate or modern): weak protocols, ciphers
           and DH parameters, HSTS, OCSP stapling without a resolver, cipher order and session tickets.</li>
       <li>Certificates behind <code>ssl_certificate</code>, <code>ssl_certificate_key</code> and
@@ -29,15 +36,22 @@
       <li>Context-aware completion: only the directives valid in the current block, <code>on | off</code> choices,
           and the upstreams of the file after <code>proxy_pass</code>, <code>fastcgi_pass</code>, <code>grpc_pass</code>, ….</li>
       <li>Hover documentation from nginx.org: syntax, default, contexts, module, the version it appeared in and an
-          NGINX Plus badge.</li>
-      <li>Go to the upstream behind <code>proxy_pass</code>, and Ctrl+Click on <code>include</code> paths and
-          certificate files.</li>
-      <li>Reformat Code with the language server's formatter.</li>
+          NGINX Plus badge, and docs for all 258 embedded variables (<code>$host</code>, <code>$arg_*</code>, …).</li>
+      <li>Parameter names as inlay hints and Parameter Info from the nginx.org syntax.</li>
+      <li>Go to the upstream behind <code>proxy_pass</code>, to named locations and to where a variable is set;
+          Ctrl+Click on <code>include</code> paths and certificate files.</li>
+      <li>Find Usages and Rename for upstreams (across files), named locations and your own variables.</li>
+      <li>Refactorings: add an IPv6 <code>listen</code>, add an HTTP to HTTPS redirect server, extract directives to
+          an include file, inline an include.</li>
+      <li>Reformat Code with the language server's formatter, with <code>map</code>/<code>geo</code>/<code>types</code>
+          values lined up.</li>
       <li>Structure view, breadcrumbs and folding by block.</li>
       <li>48 live templates: reverse proxy, static site, SPA, PHP-FPM, WebSocket, gRPC, redirects, security
           headers, HSTS, CORS, Mozilla TLS, OCSP, rate limiting, caching, JSON logs, stream proxy and more.</li>
-      <li><i>Tools | NGINX | Test Configuration (nginx -t)</i> runs your local nginx on the file or the project's
-          <code>nginx.conf</code> and jumps to the line it blames.</li>
+      <li><i>Tools | NGINX | Test Configuration (nginx -t)</i> runs a local nginx, a Docker image with the config
+          mounted read-only, or <code>docker exec</code> in a running container, and jumps to the line nginx blames.</li>
+      <li><i>Tools | NGINX | Follow nginx Log…</i> tails the <code>error_log</code>/<code>access_log</code> files of the
+          config, any log file, or a container's output in a tool window.</li>
       <li>Works with the <a href="https://plugins.jetbrains.com/plugin/30727-x-509-certificate-viewer">CertView X.509</a>
           plugin when it is installed: <i>Open in CertView</i> above every certificate directive.</li>
       <li>Syntax highlighting for every nginx file, including <code>sites-available/*</code>,
@@ -72,12 +86,13 @@
     <change-notes><![CDATA[
     <b>0.1.0</b> - first release
     <ul>
-      <li>Bundles the NGINX Config language server 0.3.0: validation, security and TLS lint, certificate insights,
-          completion, hover, upstream and include navigation, formatting, structure view and folding.</li>
+      <li>Bundles the NGINX Config language server 0.4.0: validation, security and TLS lint, ReDoS detection, a CVE
+          advisor for your nginx version, certificate insights, completion, directive and variable docs, parameter
+          hints, Find Usages and Rename, refactorings, formatting with value alignment, structure view and folding.</li>
       <li>Syntax highlighting and file detection for <code>nginx.conf</code>, <code>sites-available/*</code>,
           <code>conf.d/*.conf</code> and <code>*.conf.template</code>.</li>
-      <li>48 live templates, <i>Test Configuration (nginx -t)</i>, quick fixes, per-project settings and
-          CertView integration.</li>
+      <li>48 live templates, <i>Test Configuration (nginx -t)</i> locally or in Docker, <i>Follow nginx Log…</i>,
+          quick fixes, per-project settings and CertView integration.</li>
     </ul>
     ]]></change-notes>
 
@@ -103,6 +118,8 @@
         <defaultLiveTemplates file="/liveTemplates/NGINX.xml"/>
         <liveTemplateContext contextId="NGINX" implementation="net.gmmhub.nginx.NginxTemplateContextType"/>
         <notificationGroup id="NGINX Config (GMM)" displayType="BALLOON"/>
+        <toolWindow id="NGINX Logs" anchor="bottom" canCloseContents="true"
+                    factoryClass="net.gmmhub.nginx.NginxLogsToolWindowFactory"/>
     </extensions>
 
     <actions>
@@ -111,6 +128,9 @@
             <action id="net.gmmhub.nginx.TestConfiguration" class="net.gmmhub.nginx.NginxTestConfigurationAction"
                     text="Test Configuration (nginx -t)"
                     description="Run nginx -t on the current file or the project's nginx.conf"/>
+            <action id="net.gmmhub.nginx.FollowLog" class="net.gmmhub.nginx.NginxFollowLogAction"
+                    text="Follow nginx Log…"
+                    description="Show an nginx log file or a container's output as it grows"/>
             <action id="net.gmmhub.nginx.RestartServer" class="net.gmmhub.nginx.NginxRestartServerAction"
                     text="Restart NGINX Language Server"
                     description="Stop the NGINX language server and start it again"/>

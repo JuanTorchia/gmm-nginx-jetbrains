@@ -36,3 +36,10 @@ class NginxTestConfigurationAction : NginxProjectAction() {
         NginxConfigTest.run(project, e.getData(CommonDataKeys.VIRTUAL_FILE))
     }
 }
+
+/** Follows an nginx log file or a container's output in the NGINX Logs tool window. */
+class NginxFollowLogAction : NginxProjectAction() {
+    override fun actionPerformed(e: AnActionEvent) {
+        NginxLogs.choose(e.project ?: return, e)
+    }
+}
