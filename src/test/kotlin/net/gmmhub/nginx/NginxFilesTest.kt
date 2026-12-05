@@ -52,12 +52,60 @@ class NginxFilesTest : BasePlatformTestCase() {
         assertFalse(NginxFiles.isNginxConfig(localFile("notes.txt", "server {\n    listen 80;\n}\n")))
     }
 
+    fun `test routes ingress nginx yaml to the language server`() {
+        val ingress = localFile(
+            "deploy/ingress.yaml",
+            """
+                apiVersion: networking.k8s.io/v1
+                kind: Ingress
+                metadata:
+                  annotations:
+                    nginx.ingress.kubernetes.io/rewrite-target: "/"
+                spec:
+                  ingressClassName: nginx
+            """.trimIndent(),
+        )
+        assertTrue(NginxFiles.isIngressNginxYaml(ingress))
+        assertTrue(NginxFiles.isLanguageServerFile(ingress))
+        assertFalse(NginxFiles.isNginxConfig(ingress))
+    }
+
+    fun `test routes ingress class only and Helm values yaml`() {
+        assertTrue(NginxFiles.isIngressNginxYaml(localFile(
+            "class-only.yml",
+            "apiVersion: v1\nkind: Service\n---\napiVersion: networking.k8s.io/v1\nkind: Ingress\nspec:\n  ingressClassName: nginx\n",
+        )))
+        assertTrue(NginxFiles.isIngressNginxYaml(localFile(
+            "chart/values.yaml",
+            "ingress:\n  annotations:\n    nginx.ingress.kubernetes.io/proxy-body-size: 16m\n",
+        )))
+    }
+
+    fun `test leaves non ingress yaml and embedded manifests alone`() {
+        assertFalse(NginxFiles.isLanguageServerFile(localFile(
+            "deploy/service.yaml",
+            "apiVersion: v1\nkind: Service\nmetadata:\n  annotations:\n    nginx.ingress.kubernetes.io/rewrite-target: /\n",
+        )))
+        assertFalse(NginxFiles.isLanguageServerFile(localFile(
+            "deploy/config-map.yaml",
+            "apiVersion: v1\nkind: ConfigMap\ndata:\n  manifest: |\n    ---\n    apiVersion: networking.k8s.io/v1\n    kind: Ingress\n    nginx.ingress.kubernetes.io/rewrite-target: /\n",
+        )))
+    }
+
     fun `test redetects after the file changes`() {
         val file = localFile("deploy/edge.conf", "[metadata]\n")
         assertFalse(NginxFiles.isNginxConfig(file))
         File(file.path).writeText("http {\n}\n")
         file.refresh(false, false)
         assertTrue(NginxFiles.isNginxConfig(file))
+
+        val yaml = localFile("deploy/ingress.yaml", "apiVersion: v1\nkind: Service\n")
+        assertFalse(NginxFiles.isIngressNginxYaml(yaml))
+        File(yaml.path).writeText(
+            "apiVersion: networking.k8s.io/v1\nkind: Ingress\nspec:\n  ingressClassName: nginx\n",
+        )
+        yaml.refresh(false, false)
+        assertTrue(NginxFiles.isIngressNginxYaml(yaml))
     }
 
     fun `test ignores files outside the local file system`() {

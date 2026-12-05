@@ -45,6 +45,9 @@
           an include file, inline an include.</li>
       <li>Reformat Code with the language server's formatter, with <code>map</code>/<code>geo</code>/<code>types</code>
           values lined up.</li>
+      <li>ingress-nginx retirement lint and migration guidance in Kubernetes Ingress YAML: annotation docs,
+          completion and validation, risky snippet warnings, and mappings to Gateway API, Traefik and F5 NGINX
+          Ingress. YAML keeps its native highlighting and formatting.</li>
       <li>Structure view, breadcrumbs and folding by block.</li>
       <li>48 live templates: reverse proxy, static site, SPA, PHP-FPM, WebSocket, gRPC, redirects, security
           headers, HSTS, CORS, Mozilla TLS, OCSP, rate limiting, caching, JSON logs, stream proxy and more.</li>
@@ -84,15 +87,11 @@
     ]]></description>
 
     <change-notes><![CDATA[
-    <b>0.1.0</b> - first release
+    <b>0.2.0</b>
     <ul>
-      <li>Bundles the NGINX Config language server 0.4.0: validation, security and TLS lint, ReDoS detection, a CVE
-          advisor for your nginx version, certificate insights, completion, directive and variable docs, parameter
-          hints, Find Usages and Rename, refactorings, formatting with value alignment, structure view and folding.</li>
-      <li>Syntax highlighting and file detection for <code>nginx.conf</code>, <code>sites-available/*</code>,
-          <code>conf.d/*.conf</code> and <code>*.conf.template</code>.</li>
-      <li>48 live templates, <i>Test Configuration (nginx -t)</i> locally or in Docker, <i>Follow nginx Log…</i>,
-          quick fixes, per-project settings and CertView integration.</li>
+      <li>Bundles NGINX Config language server 0.5.0.</li>
+      <li>Adds ingress-nginx annotation lint, docs, completion, value validation and migration guidance to
+          Kubernetes Ingress and Helm values YAML without replacing the IDE's YAML support.</li>
     </ul>
     ]]></change-notes>
 

@@ -33,6 +33,9 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
   shown on the directive that enables the vulnerable feature, with the release that fixes it.
 - **TLS lint** against the [Mozilla Server Side TLS](https://ssl-config.mozilla.org/) intermediate or modern
   profile: protocols, ciphers, DH parameters, HSTS, OCSP stapling, cipher order, session tickets.
+- **ingress-nginx migration** in Kubernetes Ingress and Helm values YAML: annotation docs, completion and value
+  validation; retirement, deprecated annotation and risky snippet diagnostics; and mappings to Gateway API,
+  Traefik and F5 NGINX Ingress. YAML keeps the IDE's native highlighting and formatting.
 - **Certificates** behind `ssl_certificate`, `ssl_certificate_key`, `ssl_trusted_certificate` and friends: hover
   with subject, SANs, issuer and expiry; diagnostics for expired or expiring certificates, keys that do not match,
   names outside the SANs and incomplete chains. Private keys are never shown.
