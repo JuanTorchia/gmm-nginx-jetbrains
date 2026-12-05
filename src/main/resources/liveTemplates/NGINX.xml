@@ -1,0 +1,318 @@
+<templateSet group="NGINX">
+  <template name="server-proxy" value="server {&#10;    listen 80;&#10;    listen [::]:80;&#10;    server_name $DOMAIN$;&#10;    return 301 https://$$host$$request_uri;&#10;}&#10;&#10;server {&#10;    listen 443 ssl;&#10;    listen [::]:443 ssl;&#10;    http2 on;&#10;    server_name $DOMAIN$;&#10;&#10;    ssl_certificate $CERTIFICATE$;&#10;    ssl_certificate_key $KEY$;&#10;&#10;    location / {&#10;        proxy_pass $UPSTREAM$;&#10;        proxy_http_version 1.1;&#10;        proxy_set_header Host $$host;&#10;        proxy_set_header X-Real-IP $$remote_addr;&#10;        proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;&#10;        proxy_set_header X-Forwarded-Proto $$scheme;&#10;    }&#10;}$END$" description="HTTPS reverse proxy with HTTP to HTTPS redirect" toReformat="false" toShortenFQNames="false">
+    <variable name="DOMAIN" expression="" defaultValue='"example.com"' alwaysStopAt="true"/>
+    <variable name="CERTIFICATE" expression="" defaultValue='"/etc/letsencrypt/live/example.com/fullchain.pem"' alwaysStopAt="true"/>
+    <variable name="KEY" expression="" defaultValue='"/etc/letsencrypt/live/example.com/privkey.pem"' alwaysStopAt="true"/>
+    <variable name="UPSTREAM" expression="" defaultValue='"http://127.0.0.1:3000"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="server-static" value="server {&#10;    listen 80;&#10;    server_name $DOMAIN$;&#10;    root $ROOT$;&#10;    index index.html;&#10;&#10;    location / {&#10;        try_files $$uri $$uri/ $FALLBACK$;&#10;    }&#10;}$END$" description="Static site with SPA fallback" toReformat="false" toShortenFQNames="false">
+    <variable name="DOMAIN" expression="" defaultValue='"example.com"' alwaysStopAt="true"/>
+    <variable name="ROOT" expression="" defaultValue='"/var/www/html"' alwaysStopAt="true"/>
+    <variable name="FALLBACK" expression="" defaultValue='"/index.html"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="location-php" value="location ~ \.php$$ {&#10;    include fastcgi_params;&#10;    fastcgi_pass $SOCKET$;&#10;    fastcgi_param SCRIPT_FILENAME $$realpath_root$$fastcgi_script_name;&#10;}$END$" description="Pass PHP scripts to PHP-FPM" toReformat="false" toShortenFQNames="false">
+    <variable name="SOCKET" expression="" defaultValue='"unix:/run/php/php-fpm.sock"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="upstream" value="upstream $NAME$ {&#10;    $BALANCE$&#10;    server $SERVER1$;&#10;    server $SERVER2$;&#10;    keepalive $KEEPALIVE$;&#10;}$END$" description="Load-balanced upstream group" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue='"backend"' alwaysStopAt="true"/>
+    <variable name="BALANCE" expression="" defaultValue='"least_conn;"' alwaysStopAt="true"/>
+    <variable name="SERVER1" expression="" defaultValue='"127.0.0.1:3000"' alwaysStopAt="true"/>
+    <variable name="SERVER2" expression="" defaultValue='"127.0.0.1:3001"' alwaysStopAt="true"/>
+    <variable name="KEEPALIVE" expression="" defaultValue='"32"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="map-websocket" value="map $$http_upgrade $$connection_upgrade {&#10;    default upgrade;&#10;    ''      close;&#10;}$END$" description="Connection header map for WebSocket proxying (http context)" toReformat="false" toShortenFQNames="false">
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="nginx-main" value="user $USER$;&#10;worker_processes auto;&#10;error_log /var/log/nginx/error.log notice;&#10;pid /run/nginx.pid;&#10;&#10;events {&#10;    worker_connections $CONNECTIONS$;&#10;}&#10;&#10;http {&#10;    include mime.types;&#10;    default_type application/octet-stream;&#10;    sendfile on;&#10;    keepalive_timeout 65;&#10;    server_tokens off;&#10;&#10;    include /etc/nginx/conf.d/*.conf;&#10;}$END$" description="Minimal main nginx.conf with events and http" toReformat="false" toShortenFQNames="false">
+    <variable name="USER" expression="" defaultValue='"nginx"' alwaysStopAt="true"/>
+    <variable name="CONNECTIONS" expression="" defaultValue='"1024"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="events" value="events {&#10;    worker_connections $CONNECTIONS$;&#10;}$END$" description="events block" toReformat="false" toShortenFQNames="false">
+    <variable name="CONNECTIONS" expression="" defaultValue='"1024"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="http" value="http {&#10;    include mime.types;&#10;    default_type application/octet-stream;&#10;    sendfile on;&#10;    tcp_nopush on;&#10;    keepalive_timeout 65;&#10;    server_tokens off;&#10;&#10;    $END$&#10;}" description="http block with common defaults" toReformat="false" toShortenFQNames="false">
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="server" value="server {&#10;    listen $PORT$;&#10;    server_name $DOMAIN$;&#10;&#10;    $END$&#10;}" description="HTTP server block" toReformat="false" toShortenFQNames="false">
+    <variable name="PORT" expression="" defaultValue='"80"' alwaysStopAt="true"/>
+    <variable name="DOMAIN" expression="" defaultValue='"example.com"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="server-ssl" value='server {&#10;    listen 443 ssl;&#10;    listen [::]:443 ssl;&#10;    http2 on;&#10;    server_name $DOMAIN$;&#10;&#10;    ssl_certificate $CERTIFICATE$;&#10;    ssl_certificate_key $KEY$;&#10;    ssl_protocols TLSv1.2 TLSv1.3;&#10;    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305;&#10;    ssl_prefer_server_ciphers off;&#10;    ssl_session_timeout 1d;&#10;    ssl_session_cache shared:SSL:10m;&#10;    ssl_session_tickets off;&#10;    add_header Strict-Transport-Security "max-age=63072000" always;&#10;&#10;    $END$&#10;}' description="HTTPS server with the Mozilla intermediate TLS settings" toReformat="false" toShortenFQNames="false">
+    <variable name="DOMAIN" expression="" defaultValue='"example.com"' alwaysStopAt="true"/>
+    <variable name="CERTIFICATE" expression="" defaultValue='"/etc/letsencrypt/live/example.com/fullchain.pem"' alwaysStopAt="true"/>
+    <variable name="KEY" expression="" defaultValue='"/etc/letsencrypt/live/example.com/privkey.pem"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="server-default" value="server {&#10;    listen 80 default_server;&#10;    listen [::]:80 default_server;&#10;    server_name _;&#10;    return 444;&#10;}$END$" description="Catch-all default server that closes unknown hosts" toReformat="false" toShortenFQNames="false">
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="redirect-https" value="server {&#10;    listen 80;&#10;    listen [::]:80;&#10;    server_name $DOMAIN$;&#10;    return 301 https://$$host$$request_uri;&#10;}$END$" description="Redirect HTTP to HTTPS" toReformat="false" toShortenFQNames="false">
+    <variable name="DOMAIN" expression="" defaultValue='"example.com"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="redirect-www" value="server {&#10;    listen 80;&#10;    server_name $DOMAIN$;&#10;    return 301 $$scheme://www.$DOMAIN$$$request_uri;&#10;}$END$" description="Redirect the bare domain to www" toReformat="false" toShortenFQNames="false">
+    <variable name="DOMAIN" expression="" defaultValue='"example.com"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="redirect-nowww" value="server {&#10;    listen 80;&#10;    server_name www.$DOMAIN$;&#10;    return 301 $$scheme://$DOMAIN$$$request_uri;&#10;}$END$" description="Redirect www to the bare domain" toReformat="false" toShortenFQNames="false">
+    <variable name="DOMAIN" expression="" defaultValue='"example.com"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="location" value="location $PATH$ {&#10;    $END$&#10;}" description="Prefix location" toReformat="false" toShortenFQNames="false">
+    <variable name="PATH" expression="" defaultValue='"/"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="location-exact" value="location = $PATH$ {&#10;    $END$&#10;}" description="Exact-match location" toReformat="false" toShortenFQNames="false">
+    <variable name="PATH" expression="" defaultValue='"/"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="location-regex" value="location ~* $PATTERN$ {&#10;    $END$&#10;}" description="Case-insensitive regex location" toReformat="false" toShortenFQNames="false">
+    <variable name="PATTERN" expression="" defaultValue='"\.(png|jpg|gif)$"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="location-named" value="location @$NAME$ {&#10;    $END$&#10;}" description="Named location for try_files and error_page" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue='"fallback"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="proxy" value="location $PATH$ {&#10;    proxy_pass $UPSTREAM$;&#10;    proxy_http_version 1.1;&#10;    proxy_set_header Host $$host;&#10;    proxy_set_header X-Real-IP $$remote_addr;&#10;    proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;&#10;    proxy_set_header X-Forwarded-Proto $$scheme;&#10;}$END$" description="Reverse proxy location" toReformat="false" toShortenFQNames="false">
+    <variable name="PATH" expression="" defaultValue='"/"' alwaysStopAt="true"/>
+    <variable name="UPSTREAM" expression="" defaultValue='"http://127.0.0.1:3000"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="proxy-headers" value="proxy_set_header Host $$host;&#10;proxy_set_header X-Real-IP $$remote_addr;&#10;proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;&#10;proxy_set_header X-Forwarded-Proto $$scheme;$END$" description="Forwarding headers for proxy_pass" toReformat="false" toShortenFQNames="false">
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="websocket" value="location $PATH$ {&#10;    proxy_pass $UPSTREAM$;&#10;    proxy_http_version 1.1;&#10;    proxy_set_header Upgrade $$http_upgrade;&#10;    proxy_set_header Connection $$connection_upgrade;&#10;    proxy_set_header Host $$host;&#10;    proxy_read_timeout $TIMEOUT$;&#10;}$END$" description="WebSocket proxy location (needs map-websocket in http)" toReformat="false" toShortenFQNames="false">
+    <variable name="PATH" expression="" defaultValue='"/ws/"' alwaysStopAt="true"/>
+    <variable name="UPSTREAM" expression="" defaultValue='"http://127.0.0.1:3000"' alwaysStopAt="true"/>
+    <variable name="TIMEOUT" expression="" defaultValue='"3600s"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="grpc" value="location $PATH$ {&#10;    grpc_pass $UPSTREAM$;&#10;    grpc_set_header Host $$host;&#10;}$END$" description="gRPC proxy location" toReformat="false" toShortenFQNames="false">
+    <variable name="PATH" expression="" defaultValue='"/"' alwaysStopAt="true"/>
+    <variable name="UPSTREAM" expression="" defaultValue='"grpc://127.0.0.1:50051"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="uwsgi" value="location $PATH$ {&#10;    include uwsgi_params;&#10;    uwsgi_pass $SOCKET$;&#10;}$END$" description="Pass requests to a uWSGI application" toReformat="false" toShortenFQNames="false">
+    <variable name="PATH" expression="" defaultValue='"/"' alwaysStopAt="true"/>
+    <variable name="SOCKET" expression="" defaultValue='"unix:/run/uwsgi/app.sock"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="spa" value="location / {&#10;    try_files $$uri $$uri/ $FALLBACK$;&#10;}$END$" description="Single-page application fallback" toReformat="false" toShortenFQNames="false">
+    <variable name="FALLBACK" expression="" defaultValue='"/index.html"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="static-cache" value='location ~* \.(?:css|js|mjs|woff2?|ttf|svg|png|jpe?g|gif|webp|avif|ico)$$ {&#10;    expires $EXPIRES$;&#10;    add_header Cache-Control "public, immutable";&#10;    access_log off;&#10;}$END$' description="Long-lived caching for static assets" toReformat="false" toShortenFQNames="false">
+    <variable name="EXPIRES" expression="" defaultValue='"1y"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="deny-hidden" value="location ~ /\.(?!well-known) {&#10;    deny all;&#10;}$END$" description="Deny access to hidden files except .well-known" toReformat="false" toShortenFQNames="false">
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="acme-challenge" value='location ^~ /.well-known/acme-challenge/ {&#10;    root $ROOT$;&#10;    default_type "text/plain";&#10;}$END$' description="Serve Let's Encrypt HTTP-01 challenges" toReformat="false" toShortenFQNames="false">
+    <variable name="ROOT" expression="" defaultValue='"/var/www/certbot"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="health" value='location = $PATH$ {&#10;    access_log off;&#10;    default_type text/plain;&#10;    return 200 "ok";&#10;}$END$' description="Health check endpoint" toReformat="false" toShortenFQNames="false">
+    <variable name="PATH" expression="" defaultValue='"/health"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="stub-status" value="location = $PATH$ {&#10;    stub_status;&#10;    allow 127.0.0.1;&#10;    deny all;&#10;}$END$" description="stub_status endpoint for local monitoring" toReformat="false" toShortenFQNames="false">
+    <variable name="PATH" expression="" defaultValue='"/nginx_status"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="basic-auth" value='auth_basic "$REALM$";&#10;auth_basic_user_file $FILE$;$END$' description="HTTP basic authentication" toReformat="false" toShortenFQNames="false">
+    <variable name="REALM" expression="" defaultValue='"Restricted"' alwaysStopAt="true"/>
+    <variable name="FILE" expression="" defaultValue='"/etc/nginx/.htpasswd"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="allow-deny" value="allow $NETWORK$;&#10;deny all;$END$" description="Allow a network and deny everyone else" toReformat="false" toShortenFQNames="false">
+    <variable name="NETWORK" expression="" defaultValue='"10.0.0.0/8"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="error-page" value="error_page $CODES$ $PAGE$;&#10;location = $PAGE$ {&#10;    root $ROOT$;&#10;    internal;&#10;}$END$" description="Custom error page" toReformat="false" toShortenFQNames="false">
+    <variable name="CODES" expression="" defaultValue='"500 502 503 504"' alwaysStopAt="true"/>
+    <variable name="PAGE" expression="" defaultValue='"/50x.html"' alwaysStopAt="true"/>
+    <variable name="ROOT" expression="" defaultValue='"/usr/share/nginx/html"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="security-headers" value='add_header X-Frame-Options "SAMEORIGIN" always;&#10;add_header X-Content-Type-Options "nosniff" always;&#10;add_header Referrer-Policy "strict-origin-when-cross-origin" always;&#10;add_header Content-Security-Policy "$CSP$" always;&#10;add_header Strict-Transport-Security "max-age=63072000" always;$END$' description="Common security response headers" toReformat="false" toShortenFQNames="false">
+    <variable name="CSP" expression="" defaultValue="&quot;default-src 'self'&quot;" alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="hsts" value='add_header Strict-Transport-Security "max-age=63072000$SUBDOMAINS$" always;$END$' description="Strict-Transport-Security header (two years)" toReformat="false" toShortenFQNames="false">
+    <variable name="SUBDOMAINS" expression="" defaultValue='"; includeSubDomains"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="cors" value='add_header Access-Control-Allow-Origin "$ORIGIN$" always;&#10;add_header Access-Control-Allow-Methods "$METHODS$" always;&#10;add_header Access-Control-Allow-Headers "$HEADERS$" always;&#10;add_header Vary Origin always;&#10;if ($$request_method = OPTIONS) {&#10;    return 204;&#10;}$END$' description="CORS headers for one trusted origin with preflight" toReformat="false" toShortenFQNames="false">
+    <variable name="ORIGIN" expression="" defaultValue='"https://app.example.com"' alwaysStopAt="true"/>
+    <variable name="METHODS" expression="" defaultValue='"GET, POST, OPTIONS"' alwaysStopAt="true"/>
+    <variable name="HEADERS" expression="" defaultValue='"Authorization, Content-Type"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="ssl-intermediate" value="ssl_protocols TLSv1.2 TLSv1.3;&#10;ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305;&#10;ssl_prefer_server_ciphers off;&#10;ssl_session_timeout 1d;&#10;ssl_session_cache shared:SSL:10m;&#10;ssl_session_tickets off;$END$" description="Mozilla intermediate TLS settings (guideline 6.0)" toReformat="false" toShortenFQNames="false">
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="ssl-modern" value="ssl_protocols TLSv1.3;&#10;ssl_prefer_server_ciphers off;&#10;ssl_session_timeout 1d;&#10;ssl_session_cache shared:SSL:10m;&#10;ssl_session_tickets off;$END$" description="Mozilla modern TLS settings (TLSv1.3 only)" toReformat="false" toShortenFQNames="false">
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="ocsp" value="ssl_stapling on;&#10;ssl_stapling_verify on;&#10;ssl_trusted_certificate $CHAIN$;&#10;resolver $RESOLVER$ valid=300s;&#10;resolver_timeout 5s;$END$" description="OCSP stapling with a resolver" toReformat="false" toShortenFQNames="false">
+    <variable name="CHAIN" expression="" defaultValue='"/etc/letsencrypt/live/example.com/chain.pem"' alwaysStopAt="true"/>
+    <variable name="RESOLVER" expression="" defaultValue='"1.1.1.1 8.8.8.8"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="gzip" value="gzip on;&#10;gzip_vary on;&#10;gzip_proxied any;&#10;gzip_comp_level $LEVEL$;&#10;gzip_min_length 256;&#10;gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;$END$" description="gzip compression for text responses" toReformat="false" toShortenFQNames="false">
+    <variable name="LEVEL" expression="" defaultValue='"5"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="limit-req-zone" value="limit_req_zone $$binary_remote_addr zone=$ZONE$:10m rate=$RATE$;$END$" description="Request rate limit zone (http context)" toReformat="false" toShortenFQNames="false">
+    <variable name="ZONE" expression="" defaultValue='"perip"' alwaysStopAt="true"/>
+    <variable name="RATE" expression="" defaultValue='"10r/s"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="limit-req" value="limit_req zone=$ZONE$ burst=$BURST$ nodelay;&#10;limit_req_status 429;$END$" description="Apply a request rate limit" toReformat="false" toShortenFQNames="false">
+    <variable name="ZONE" expression="" defaultValue='"perip"' alwaysStopAt="true"/>
+    <variable name="BURST" expression="" defaultValue='"20"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="limit-conn" value="limit_conn_zone $$binary_remote_addr zone=$ZONE$:10m;&#10;limit_conn $ZONE$ $CONNECTIONS$;$END$" description="Connection limit per client address" toReformat="false" toShortenFQNames="false">
+    <variable name="ZONE" expression="" defaultValue='"addr"' alwaysStopAt="true"/>
+    <variable name="CONNECTIONS" expression="" defaultValue='"10"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="proxy-cache-path" value="proxy_cache_path $PATH$ levels=1:2 keys_zone=$ZONE$:10m max_size=$SIZE$ inactive=60m use_temp_path=off;$END$" description="Proxy cache storage (http context)" toReformat="false" toShortenFQNames="false">
+    <variable name="PATH" expression="" defaultValue='"/var/cache/nginx"' alwaysStopAt="true"/>
+    <variable name="ZONE" expression="" defaultValue='"app_cache"' alwaysStopAt="true"/>
+    <variable name="SIZE" expression="" defaultValue='"1g"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="proxy-cache" value="proxy_cache $ZONE$;&#10;proxy_cache_valid 200 302 $VALID$;&#10;proxy_cache_valid 404 1m;&#10;proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;&#10;add_header X-Cache-Status $$upstream_cache_status;$END$" description="Cache proxied responses" toReformat="false" toShortenFQNames="false">
+    <variable name="ZONE" expression="" defaultValue='"app_cache"' alwaysStopAt="true"/>
+    <variable name="VALID" expression="" defaultValue='"10m"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="client-max-body" value="client_max_body_size $SIZE$;$END$" description="Maximum request body size" toReformat="false" toShortenFQNames="false">
+    <variable name="SIZE" expression="" defaultValue='"10m"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="log-json" value="log_format $NAME$ escape=json '{&quot;time&quot;:&quot;$$time_iso8601&quot;,&quot;remote_addr&quot;:&quot;$$remote_addr&quot;,&quot;request&quot;:&quot;$$request&quot;,&quot;status&quot;:$$status,&quot;bytes&quot;:$$body_bytes_sent,&quot;referer&quot;:&quot;$$http_referer&quot;,&quot;user_agent&quot;:&quot;$$http_user_agent&quot;,&quot;request_time&quot;:$$request_time}';&#10;access_log $FILE$ $NAME$;$END$" description="JSON access log format (http context)" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue='"json"' alwaysStopAt="true"/>
+    <variable name="FILE" expression="" defaultValue='"/var/log/nginx/access.json"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="map" value="map $SOURCE$ $TARGET$ {&#10;    default $DEFAULT$;&#10;    $END$&#10;}" description="map block" toReformat="false" toShortenFQNames="false">
+    <variable name="SOURCE" expression="" defaultValue='"$http_host"' alwaysStopAt="true"/>
+    <variable name="TARGET" expression="" defaultValue='"$target"' alwaysStopAt="true"/>
+    <variable name="DEFAULT" expression="" defaultValue='"0"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+  <template name="stream-proxy" value="stream {&#10;    upstream $NAME$ {&#10;        server $SERVER$;&#10;    }&#10;&#10;    server {&#10;        listen $PORT$;&#10;        proxy_pass $NAME$;&#10;    }&#10;}$END$" description="TCP proxy in a stream block" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue='"tcp_backend"' alwaysStopAt="true"/>
+    <variable name="SERVER" expression="" defaultValue='"127.0.0.1:5432"' alwaysStopAt="true"/>
+    <variable name="PORT" expression="" defaultValue='"5432"' alwaysStopAt="true"/>
+    <context>
+      <option name="NGINX" value="true"/>
+    </context>
+  </template>
+</templateSet>
