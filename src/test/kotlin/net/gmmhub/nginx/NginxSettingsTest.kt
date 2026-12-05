@@ -28,7 +28,22 @@ class NginxSettingsTest {
         assertEquals("modern", tls["profile"])
         assertEquals(mapOf("enable" to true, "disabledRules" to listOf("tls-session-tickets")), tls["lint"])
         assertEquals(mapOf("codeLens" to false), config["certView"])
-        assertEquals(setOf("validate", "tls", "security", "certificates", "completion", "certView"), config.keys)
+        assertEquals(
+            setOf("validate", "tls", "security", "certificates", "completion", "certView", "cve", "version", "executablePath", "inlayHints", "format"),
+            config.keys,
+        )
+        assertEquals(mapOf("enable" to true), config["cve"])
+    }
+
+    @Test
+    fun `falls back to known test runners and the default image`() {
+        val settings = NginxSettings()
+        settings.testRunner = "podman"
+        assertEquals(NginxSettings.TEST_RUNNER_LOCAL, settings.testRunner)
+        settings.dockerImage = " "
+        assertEquals(NginxSettings.DEFAULT_DOCKER_IMAGE, settings.dockerImage)
+        settings.disableRule("sec-cve")
+        assertEquals("sec-cve", settings.securityDisabledRules)
     }
 
     @Test

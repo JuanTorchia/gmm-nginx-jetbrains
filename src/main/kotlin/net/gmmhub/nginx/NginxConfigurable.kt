@@ -51,7 +51,23 @@ class NginxConfigurable(private val project: Project) : BoundConfigurable("NGINX
                     FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor().withTitle("Select nginx Executable"),
                 ).bindText(settings::nginxPath)
                     .align(AlignX.FILL)
-                    .comment("Used by <i>Tools | NGINX | Test Configuration (nginx -t)</i>. Leave empty to use <code>nginx</code> from PATH.")
+                    .comment("Runs <code>nginx -t</code> and <code>nginx -v</code>. Leave empty to use <code>nginx</code> from PATH.")
+            }
+            row("Test Configuration runs:") {
+                comboBox(NginxSettings.TEST_RUNNERS.keys, textListCellRenderer { NginxSettings.TEST_RUNNERS[it] ?: it })
+                    .bindItem({ settings.testRunner }, { settings.testRunner = it ?: NginxSettings.TEST_RUNNER_LOCAL })
+            }
+            indent {
+                row("Docker image:") {
+                    textField()
+                        .bindText(settings::dockerImage)
+                        .comment("The config's folder is mounted read-only at <code>/etc/nginx</code>, without network access.")
+                }
+                row("Container:") {
+                    textField()
+                        .bindText(settings::dockerContainer)
+                        .comment("Name or ID of a running container, for <code>docker exec … nginx -t</code> and its logs.")
+                }
             }
             row {
                 checkBox("Validate nginx files")
@@ -108,6 +124,18 @@ class NginxConfigurable(private val project: Project) : BoundConfigurable("NGINX
                 }
             }
             row {
+                checkBox("Report known vulnerabilities of the nginx version")
+                    .bindSelected(settings::cveEnabled)
+                    .comment("From the nginx.org security advisories, only for features the config uses.")
+            }
+            indent {
+                row("nginx version:") {
+                    textField()
+                        .bindText(settings::nginxVersion)
+                        .comment("For example <code>1.26.2</code>. Leave empty to ask <code>nginx -v</code>.")
+                }
+            }
+            row {
                 checkBox("Inspect certificates and keys")
                     .bindSelected(settings::certificateDiagnostics)
                     .comment("Expired or expiring certificates, keys that do not match, names outside the SANs and incomplete chains. Private keys are never shown.")
@@ -126,6 +154,15 @@ class NginxConfigurable(private val project: Project) : BoundConfigurable("NGINX
             row {
                 checkBox("Complete directives and values")
                     .bindSelected(settings::completionEnabled)
+            }
+            row {
+                checkBox("Show parameter names before arguments")
+                    .bindSelected(settings::parameterHints)
+                    .comment("For example <code>rewrite regex: ^/old replacement: /new</code>.")
+            }
+            row {
+                checkBox("Align map, geo and types values when reformatting")
+                    .bindSelected(settings::alignValues)
             }
             row {
                 checkBox("Show \"Open in CertView\" above certificate directives")

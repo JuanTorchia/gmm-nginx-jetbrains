@@ -27,7 +27,7 @@ internal object NginxQuickFixes {
 
     /** Rules that `# gmm-lint-disable-next-line` silences: TLS, security and certificate findings. */
     fun isLintRule(code: String): Boolean =
-        code.startsWith("tls-") || code.startsWith("sec-") || code.startsWith("cert-") || code == "missing-certificate"
+        code.startsWith("tls-") || code.startsWith("sec-") || code.startsWith("cert-") || code == "missing-certificate" || code == "unused-upstream"
 
     /** The comment line [SuppressOnLineFix] inserts above [line]. */
     fun suppressionComment(line: String, code: String): String =

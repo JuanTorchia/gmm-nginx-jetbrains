@@ -23,8 +23,12 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
   argument counts, block structure, `proxy_pass` without a scheme and missing certificate files.
   Third-party module directives (Lua/OpenResty, headers-more, Brotli, Passenger, ModSecurity, GeoIP2, VTS) are known.
 - **Security lint** inspired by gixy: `alias` traversal, `add_header` inheritance, Host header spoofing,
-  `server_tokens`, `if` in `location`, `allow` without `deny all`, missing `default_server`,
-  `valid_referers none`, `add_header Content-Type`, unanchored regex locations.
+  CORS with any origin and credentials, HTTPS servers redirecting to `http://`, host names in `proxy_pass` resolved
+  only at startup, `autoindex`, `server_tokens`, `if` in `location`, `allow` without `deny all`, missing
+  `default_server`, `valid_referers none`, `add_header Content-Type`, unanchored regex locations, and **ReDoS**
+  in `location`/`if`/`rewrite`/`map`/`server_name` regexes.
+- **CVE advisor**: your nginx version (from `nginx -v` or the settings) against every nginx.org security advisory,
+  shown on the directive that enables the vulnerable feature, with the release that fixes it.
 - **TLS lint** against the [Mozilla Server Side TLS](https://ssl-config.mozilla.org/) intermediate or modern
   profile: protocols, ciphers, DH parameters, HSTS, OCSP stapling, cipher order, session tickets.
 - **Certificates** behind `ssl_certificate`, `ssl_certificate_key`, `ssl_trusted_certificate` and friends: hover
@@ -34,16 +38,25 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
   *Turn off rule*, *Suppress on this line* (`# gmm-lint-disable-next-line <rule>`).
 - **Completion** of the directives valid in the current block, `on | off` choices, and upstream names after
   `proxy_pass`, `fastcgi_pass`, `grpc_pass`, ….
-- **Hover documentation** from nginx.org: syntax, default, contexts, module, version and NGINX Plus badge.
-- **Navigation**: go to the `upstream` behind `proxy_pass`, to `@named` locations, and to `include` files
-  (globs list every match).
-- **Reformat Code** with the server's formatter, which re-indents and never joins or deletes lines.
+- **Hover documentation** from nginx.org: syntax, default, contexts, module, version and NGINX Plus badge, plus
+  all 258 embedded variables (`$host`, `$arg_*`, …). Completion of variables after `$` and named locations after `@`.
+- **Parameter hints and Parameter Info** from the nginx.org syntax (`rewrite regex: … replacement: …`).
+- **Navigation**: go to the `upstream` behind `proxy_pass`, to `@named` locations, to where a variable is set, and to
+  `include` files (globs list every match).
+- **Find Usages and Rename** for upstreams (across files), named locations and your own variables.
+- **Refactorings**: add an IPv6 `listen`, add an HTTP to HTTPS redirect server, extract directives to an include,
+  inline an include.
+- **Reformat Code** with the server's formatter, which re-indents, lines up `map`/`geo`/`types` values and never
+  joins or deletes lines.
 - **Structure view, breadcrumbs and folding** by block.
 - **48 live templates**: `server-proxy`, `server-static`, `server-ssl`, `spa`, `location-php`, `websocket`, `grpc`,
   `redirect-https`, `security-headers`, `hsts`, `cors`, `ssl-intermediate`, `ssl-modern`, `ocsp`, `gzip`,
   `limit-req`, `proxy-cache`, `log-json`, `stream-proxy` and more. Type the name and press <kbd>Tab</kbd>.
-- **Test Configuration (nginx -t)** in *Tools | NGINX* and the context menus: runs your local nginx on the file
-  (when it has `events`/`http`) or the project's `nginx.conf`, and links to the line nginx blames.
+- **Test Configuration (nginx -t)** in *Tools | NGINX* and the context menus: runs a local nginx, a Docker image with
+  the config folder mounted read-only (no nginx install needed), or `docker exec` in a running container, and links
+  to the line nginx blames.
+- **Follow nginx Log…** in *Tools | NGINX*: tails the config's `error_log`/`access_log` files, any log file, or a
+  container's output in the *NGINX Logs* tool window.
 - **CertView integration**: with the free
   [CertView X.509](https://plugins.jetbrains.com/plugin/30727-x-509-certificate-viewer) plugin installed,
   *Open in CertView* appears above certificate directives.
@@ -89,8 +102,12 @@ another plugin claims stay with that plugin.
 | Validate nginx files | on | Also: report unknown directives, ignored directives, report missing certificate files. |
 | Check TLS settings against the Mozilla profile | on, intermediate | Plus a list of turned-off TLS rules. |
 | Report security misconfigurations | on | Plus a list of turned-off security rules. |
+| Test Configuration runs | Local nginx | Or a Docker image (default `nginx:stable-alpine`) or a running container. |
+| Report known vulnerabilities | on | CVE advisor; *nginx version* empty means `nginx -v`. |
 | Inspect certificates and keys | on, 30 days | Expiry warning days; reading certificates outside the project is off by default. |
 | Complete directives and values | on | Live templates stay available. |
+| Show parameter names before arguments | on | Inlay hints. |
+| Align map, geo and types values | on | When reformatting. |
 | Show "Open in CertView" | on | Only when CertView X.509 is installed. |
 
 Saving restarts the language server in every open project. *Tools | NGINX | Restart NGINX Language Server* does it
