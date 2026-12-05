@@ -2,6 +2,7 @@ package net.gmmhub.nginx
 
 import com.google.gson.JsonPrimitive
 import com.intellij.codeInsight.intention.IntentionAction
+import com.intellij.ide.BrowserUtil
 import com.intellij.lang.annotation.AnnotationHolder
 import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.notification.NotificationAction
@@ -48,7 +49,7 @@ class NginxLspIntegrationProvider : LspIntegrationProvider, PluginAware {
         file: VirtualFile,
         clientStarter: LspIntegrationProvider.LspClientStarter,
     ) {
-        if (!NginxFiles.isNginxConfig(file)) return
+        if (!NginxFiles.isLanguageServerFile(file)) return
         when (val node = NginxExecutables.resolve("node", NginxSettings.getInstance().nodePath)) {
             is ExecutableLookup.Found -> {
                 val serverScript = NginxPlugin.serverScript(plugin.pluginPath)
@@ -106,12 +107,12 @@ private class NginxLspClientDescriptor(
     private val serverScript: Path,
 ) : ProjectWideLspClientDescriptor(project, "NGINX") {
 
-    override fun isSupportedFile(file: VirtualFile): Boolean = NginxFiles.isNginxConfig(file)
+    override fun isSupportedFile(file: VirtualFile): Boolean = NginxFiles.isLanguageServerFile(file)
 
     override fun createCommandLine(): GeneralCommandLine =
         GeneralCommandLine(node.path, serverScript.toString(), "--stdio")
 
-    override fun getLanguageId(file: VirtualFile): String = "nginx"
+    override fun getLanguageId(file: VirtualFile): String = if (NginxFiles.isIngressNginxYaml(file)) "yaml" else "nginx"
 
     override fun getWorkspaceConfiguration(item: ConfigurationItem): Any? =
         if (item.section == "nginx") {
@@ -128,7 +129,7 @@ private class NginxLspClientDescriptor(
                 file: VirtualFile,
                 ideCanFormatThisFileItself: Boolean,
                 serverExplicitlyWantsToFormatThisFile: Boolean,
-            ): Boolean = true
+            ): Boolean = NginxFiles.isNginxConfig(file)
         }
 
         override val diagnosticsCustomizer: LspDiagnosticsCustomizer = object : LspDiagnosticsSupport() {
@@ -158,9 +159,16 @@ private class NginxLspClientDescriptor(
 
         override val commandsCustomizer: LspCommandsCustomizer = object : LspCommandsSupport() {
             override fun executeCommand(lspClient: LspClient, contextFile: VirtualFile, command: Command) {
-                if (!openInCertView(command)) super.executeCommand(lspClient, contextFile, command)
+                if (!executePluginCommand(command)) super.executeCommand(lspClient, contextFile, command)
             }
         }
+    }
+
+    private fun executePluginCommand(command: Command): Boolean {
+        if (openInCertView(command)) return true
+        if (command.command != INGRESS_MIGRATION_GUIDE_COMMAND) return false
+        BrowserUtil.browse(INGRESS_MIGRATION_GUIDE_URL)
+        return true
     }
 
     private fun openInCertView(command: Command): Boolean {
@@ -173,6 +181,12 @@ private class NginxLspClientDescriptor(
     // lsp4j hands command arguments over as Gson elements.
     private fun argumentText(argument: Any): String =
         (argument as? JsonPrimitive)?.asString ?: argument.toString().trim('"')
+
+    companion object {
+        private const val INGRESS_MIGRATION_GUIDE_COMMAND = "nginx.openIngressMigrationGuide"
+        private const val INGRESS_MIGRATION_GUIDE_URL =
+            "https://github.com/JuanTorchia/gmm-nginx-vscode/blob/main/docs/ingress-nginx-migration.md"
+    }
 }
 
 /** Server messages name VS Code settings; point to the JetBrains settings page instead. */
