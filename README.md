@@ -1,5 +1,7 @@
 # NGINX Config (GMM) for JetBrains IDEs
 
+[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/37051?label=JetBrains%20Marketplace&logo=jetbrains)](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/37051?label=Downloads)](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-)
 [![Build](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/build.yml/badge.svg)](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -14,7 +16,7 @@ editors. Security lint, TLS lint, formatting, `nginx -t` and documentation, whic
 free here; see [docs/competitive.md](docs/competitive.md).
 
 Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part of
-[GMM Software Solutions](https://gmmhub.net/).
+[GMM Software Solutions](https://gmmhub.net/). Product page: [gmmhub.net/products/nginx-jetbrains](https://gmmhub.net/products/nginx-jetbrains).
 
 ## Features
 
@@ -115,6 +117,14 @@ by hand, for example after installing Node.js.
 
 ![Settings](screenshots/03-settings.png)
 
+## Install
+
+From the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-): *Settings | Plugins | Marketplace*, search for **NGINX Config (GMM)**.
+
+From a release ZIP: download `gmm-nginx-jetbrains-<version>.zip` from
+[GitHub Releases](https://github.com/JuanTorchia/gmm-nginx-jetbrains/releases), then
+*Settings | Plugins | ⚙ | Install Plugin from Disk*.
+
 ## Development
 
 Requirements: JDK 21 (Gradle toolchains can provision it).
@@ -149,8 +159,7 @@ To move to a new release:
 2. Create a GitHub release with a `vX.Y.Z` tag. The `JetBrains Marketplace Release` workflow builds, verifies,
    signs and publishes that version, then attaches the ZIP to the release. It runs in the
    `jetbrains-marketplace` environment, which needs the `PUBLISH_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and
-   `PRIVATE_KEY_PASSWORD` secrets. The first version has to be uploaded by hand on plugins.jetbrains.com, which
-   creates the plugin page; later versions go through the workflow.
+   `PRIVATE_KEY_PASSWORD` secrets and Juan's approval. Version 0.1.0 was uploaded by hand to create the plugin page.
 
 ## License
 
