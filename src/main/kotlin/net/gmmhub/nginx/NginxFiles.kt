@@ -77,6 +77,8 @@ internal object NginxIngressYaml {
         RegexOption.IGNORE_CASE,
     )
     private val VALUES_INGRESS = Regex("""^\s*ingress\s*:""")
+    private val GATEWAY_API = Regex("""^\s*apiVersion\s*:\s*["']?gateway\.networking\.k8s\.io/(?:v1|v1beta1)["']?\s*$""")
+    private val GATEWAY_KIND = Regex("""^\s*kind\s*:\s*["']?(?:GatewayClass|Gateway|HTTPRoute|GRPCRoute|TLSRoute|ReferenceGrant|BackendTLSPolicy)["']?\s*$""")
     private val YAML_KEY = Regex("""^\s*[A-Za-z][A-Za-z0-9./-]*\s*:""")
 
     fun looksRelevant(fileName: String, text: CharSequence): Boolean {
@@ -89,9 +91,10 @@ internal object NginxIngressYaml {
             val rootIndent = lines.filter(YAML_KEY::containsMatchIn).minOfOrNull(::indentation) ?: -1
             val rootLines = lines.filter { indentation(it) == rootIndent }
             val manifest = rootLines.any(API_VERSION::containsMatchIn) && rootLines.any(KIND::matches)
+            val gatewayApi = rootLines.any(GATEWAY_API::matches) && rootLines.any(GATEWAY_KIND::matches)
             val values = fileName.lowercase().let { it.endsWith("values.yaml") || it.endsWith("values.yml") } &&
                 lines.any(VALUES_INGRESS::containsMatchIn)
-            (manifest || values) && (lines.any { it.contains(ANNOTATION_PREFIX) } || lines.any(CLASS::containsMatchIn))
+            gatewayApi || ((manifest || values) && (lines.any { it.contains(ANNOTATION_PREFIX) } || lines.any(CLASS::containsMatchIn)))
         }
     }
 

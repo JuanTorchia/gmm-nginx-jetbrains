@@ -81,6 +81,15 @@ class NginxFilesTest : BasePlatformTestCase() {
         )))
     }
 
+    fun `test routes Gateway API yaml to the language server`() {
+        val route = localFile(
+            "deploy/route.yaml",
+            "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: api\n",
+        )
+        assertTrue(NginxFiles.isIngressNginxYaml(route))
+        assertTrue(NginxFiles.isLanguageServerFile(route))
+    }
+
     fun `test leaves non ingress yaml and embedded manifests alone`() {
         assertFalse(NginxFiles.isLanguageServerFile(localFile(
             "deploy/service.yaml",

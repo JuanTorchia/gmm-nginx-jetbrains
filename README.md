@@ -36,6 +36,8 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 - **ingress-nginx migration** in Kubernetes Ingress and Helm values YAML: annotation docs, completion and value
   validation; retirement, deprecated annotation and risky snippet diagnostics; and mappings to Gateway API,
   Traefik and F5 NGINX Ingress. YAML keeps the IDE's native highlighting and formatting.
+- **Kubernetes Gateway API v1/v1beta1** completion, official-CRD hover and workspace validation for Gateways,
+  listeners, HTTP/gRPC/TLS routes, Services, ReferenceGrants, filters and TLS certificates.
 - **Certificates** behind `ssl_certificate`, `ssl_certificate_key`, `ssl_trusted_certificate` and friends: hover
   with subject, SANs, issuer and expiry; diagnostics for expired or expiring certificates, keys that do not match,
   names outside the SANs and incomplete chains. Private keys are never shown.
