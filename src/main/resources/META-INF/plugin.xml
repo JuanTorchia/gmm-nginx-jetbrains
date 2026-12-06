@@ -43,6 +43,8 @@
       <li>Find Usages and Rename for upstreams (across files), named locations and your own variables.</li>
       <li>Refactorings: add an IPv6 <code>listen</code>, add an HTTP to HTTPS redirect server, extract directives to
           an include file, inline an include.</li>
+      <li><i>Convert to Caddyfile</i> and <i>Convert to Traefik Dynamic Config (YAML)</i> from the NGINX tools or
+          editor menu, opened side by side with unsupported directives preserved as TODO comments.</li>
       <li>Reformat Code with the language server's formatter, with <code>map</code>/<code>geo</code>/<code>types</code>
           values lined up.</li>
       <li>ingress-nginx retirement lint and migration guidance in Kubernetes Ingress YAML: annotation docs,
@@ -89,12 +91,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
-    <b>0.2.0</b>
+    <b>0.3.0</b>
     <ul>
-      <li>Bundles NGINX Config language server 0.6.0.</li>
+      <li>Bundles NGINX Config language server 0.7.0.</li>
       <li>Adds ingress-nginx annotation lint, docs, completion, value validation and migration guidance to
           Kubernetes Ingress and Helm values YAML without replacing the IDE's YAML support.</li>
       <li>Adds Kubernetes Gateway API completion, official-CRD hover and workspace semantic diagnostics.</li>
+      <li>Adds side-by-side conversion of the server under the cursor to Caddyfile or Traefik dynamic YAML,
+          preserving unsupported directives as TODO comments.</li>
     </ul>
     ]]></change-notes>
 
@@ -133,6 +137,12 @@
             <action id="net.gmmhub.nginx.FollowLog" class="net.gmmhub.nginx.NginxFollowLogAction"
                     text="Follow nginx Log…"
                     description="Show an nginx log file or a container's output as it grows"/>
+            <action id="net.gmmhub.nginx.ConvertToCaddy" class="net.gmmhub.nginx.NginxConvertToCaddyAction"
+                    text="Convert to Caddyfile"
+                    description="Convert the nginx server under the cursor to a Caddyfile"/>
+            <action id="net.gmmhub.nginx.ConvertToTraefik" class="net.gmmhub.nginx.NginxConvertToTraefikAction"
+                    text="Convert to Traefik Dynamic Config (YAML)"
+                    description="Convert the nginx server under the cursor to Traefik dynamic YAML"/>
             <action id="net.gmmhub.nginx.RestartServer" class="net.gmmhub.nginx.NginxRestartServerAction"
                     text="Restart NGINX Language Server"
                     description="Stop the NGINX language server and start it again"/>
@@ -141,6 +151,14 @@
                 text="Test nginx Configuration" description="Run nginx -t on this nginx configuration">
             <add-to-group group-id="EditorPopupMenu" anchor="last"/>
             <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+        </action>
+        <action id="net.gmmhub.nginx.ConvertToCaddyPopup" class="net.gmmhub.nginx.NginxConvertToCaddyAction"
+                text="Convert to Caddyfile" description="Convert this nginx server to a Caddyfile">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+        <action id="net.gmmhub.nginx.ConvertToTraefikPopup" class="net.gmmhub.nginx.NginxConvertToTraefikAction"
+                text="Convert to Traefik Dynamic Config (YAML)" description="Convert this nginx server to Traefik dynamic YAML">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
         </action>
     </actions>
 </idea-plugin>

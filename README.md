@@ -53,6 +53,9 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 - **Find Usages and Rename** for upstreams (across files), named locations and your own variables.
 - **Refactorings**: add an IPv6 `listen`, add an HTTP to HTTPS redirect server, extract directives to an include,
   inline an include.
+- **Convert to Caddyfile / Traefik dynamic YAML** from *Tools | NGINX* or the editor menu. The language server
+  converts the server under the caret (or every server in the file), opens the result in a side-by-side editor and
+  preserves unsupported directives as `TODO` comments.
 - **Reformat Code** with the server's formatter, which re-indents, lines up `map`/`geo`/`types` values and never
   joins or deletes lines.
 - **Structure view, breadcrumbs and folding** by block.
