@@ -100,9 +100,9 @@ abstract class NginxConvertAction(
     }
 }
 
-class NginxConvertToCaddyAction : NginxConvertAction("nginx.convertToCaddy", "Caddyfile")
+class NginxConvertToCaddyAction : NginxConvertAction("nginx.convertServerToCaddy", "Caddyfile")
 
-class NginxConvertToTraefikAction : NginxConvertAction("nginx.convertToTraefik", "nginx-traefik.yaml")
+class NginxConvertToTraefikAction : NginxConvertAction("nginx.convertServerToTraefik", "nginx-traefik.yaml")
 
 internal data class NginxConversionResult(val content: String, val title: String)
 
