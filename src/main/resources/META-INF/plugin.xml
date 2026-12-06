@@ -91,12 +91,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
-    <b>0.2.0</b>
+    <b>0.3.0</b>
     <ul>
-      <li>Bundles NGINX Config language server 0.6.0.</li>
+      <li>Bundles NGINX Config language server 0.7.0.</li>
       <li>Adds ingress-nginx annotation lint, docs, completion, value validation and migration guidance to
           Kubernetes Ingress and Helm values YAML without replacing the IDE's YAML support.</li>
       <li>Adds Kubernetes Gateway API completion, official-CRD hover and workspace semantic diagnostics.</li>
+      <li>Adds side-by-side conversion of the server under the cursor to Caddyfile or Traefik dynamic YAML,
+          preserving unsupported directives as TODO comments.</li>
     </ul>
     ]]></change-notes>
 
