@@ -48,6 +48,8 @@
       <li>ingress-nginx retirement lint and migration guidance in Kubernetes Ingress YAML: annotation docs,
           completion and validation, risky snippet warnings, and mappings to Gateway API, Traefik and F5 NGINX
           Ingress. YAML keeps its native highlighting and formatting.</li>
+      <li>Kubernetes Gateway API v1/v1beta1 completion and official-CRD hover, with workspace diagnostics for
+          Gateways/listeners, route hostnames, Services/ports, ReferenceGrants, filters and TLS certificates.</li>
       <li>Structure view, breadcrumbs and folding by block.</li>
       <li>48 live templates: reverse proxy, static site, SPA, PHP-FPM, WebSocket, gRPC, redirects, security
           headers, HSTS, CORS, Mozilla TLS, OCSP, rate limiting, caching, JSON logs, stream proxy and more.</li>
@@ -89,9 +91,10 @@
     <change-notes><![CDATA[
     <b>0.2.0</b>
     <ul>
-      <li>Bundles NGINX Config language server 0.5.0.</li>
+      <li>Bundles NGINX Config language server 0.6.0.</li>
       <li>Adds ingress-nginx annotation lint, docs, completion, value validation and migration guidance to
           Kubernetes Ingress and Helm values YAML without replacing the IDE's YAML support.</li>
+      <li>Adds Kubernetes Gateway API completion, official-CRD hover and workspace semantic diagnostics.</li>
     </ul>
     ]]></change-notes>
 
