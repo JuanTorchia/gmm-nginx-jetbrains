@@ -53,7 +53,8 @@ and the IDE baseline remain fixed. Build-only Jackson BOM2.21.7 and jsoup1.23.2
 align corrected versions. The independent resolved scan and Plugin Verifier
 must validate these changes before integration. No application/server pins change.
 
-Undertow2.4.3.Final has a raw feed match without a provided fix and conflicting
-affected-range metadata. Upstream's localhost repository shim uses path-template
-parameters, not the described servlet multipart parameter path. #19 tracks the
-exact build-only review through 2026-12-02. No other advisory is accepted by it.
+Undertow 2.4.4.Final has a raw feed match for the rejected CVE-2026-3260 with
+conflicting affected-range metadata. Upstream's localhost repository shim uses
+path-template parameters, not the described servlet multipart parameter path,
+and Undertow is absent from the distributed plugin ZIP. The exact build-only
+review remains valid through 2026-12-30; no other advisory is accepted by it.
