@@ -91,7 +91,7 @@
     ]]></description>
 
     <change-notes><![CDATA[
-    <b>0.3.0</b>
+    <b>0.2.0</b>
     <ul>
       <li>Bundles NGINX Config language server 0.7.0.</li>
       <li>Adds ingress-nginx annotation lint, docs, completion, value validation and migration guidance to
