@@ -78,6 +78,20 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 
 `demo/` reproduces these screenshots in `./gradlew runIde`.
 
+## Try each feature
+
+The seven commented files in [`examples/`](examples/) are opened and asserted by CI through the bundled language server.
+
+| Feature | Example |
+|---|---|
+| Validation, completion, hover, navigation and formatting | [`production-ready.conf`](examples/production-ready.conf) |
+| Directive and proxy diagnostics | [`diagnostics.conf`](examples/diagnostics.conf) |
+| TLS/security lint and quick fixes | [`tls-security.conf`](examples/tls-security.conf) |
+| Certificate/key checks | [`certificate-checks.conf`](examples/certificate-checks.conf) |
+| Caddy and Traefik conversion | [`proxy-conversion.conf`](examples/proxy-conversion.conf) |
+| ingress-nginx migration guidance | [`ingress-nginx.yaml`](examples/ingress-nginx.yaml) |
+| Gateway API validation | [`gateway-api.yaml`](examples/gateway-api.yaml) |
+
 ## Requirements
 
 - A JetBrains IDE 2026.1.4 or later with platform LSP support: IntelliJ IDEA, WebStorm, PhpStorm, PyCharm,
@@ -104,6 +118,7 @@ another plugin claims stay with that plugin.
 
 *Settings | Languages & Frameworks | NGINX*
 
+<!-- settings:start -->
 | Setting | Default | Description |
 |---|---|---|
 | This project: Ignored directives | empty | Directives of your nginx modules. Stored in `.idea/gmm-nginx.xml` to share with the team. |
@@ -120,6 +135,9 @@ another plugin claims stay with that plugin.
 | Show parameter names before arguments | on | Inlay hints. |
 | Align map, geo and types values | on | When reformatting. |
 | Show "Open in CertView" | on | Only when CertView X.509 is installed. |
+<!-- settings:end -->
+
+This table is generated from the Kotlin settings model with `node scripts/generate-readme-settings.cjs`.
 
 Saving restarts the language server in every open project. *Tools | NGINX | Restart NGINX Language Server* does it
 by hand, for example after installing Node.js.
@@ -128,11 +146,24 @@ by hand, for example after installing Node.js.
 
 ## Install
 
-From the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-): *Settings | Plugins | Marketplace*, search for **NGINX Config (GMM)**.
+| Channel | Install or learn more |
+|---|---|
+| JetBrains Marketplace | [Install NGINX Config (GMM)](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-) from *Settings | Plugins | Marketplace*. |
+| GitHub release | [Download the signed ZIP](https://github.com/JuanTorchia/gmm-nginx-jetbrains/releases) and choose *Install Plugin from Disk*. |
+| GMM Hub | [Product page, setup guidance and support](https://gmmhub.net/products/nginx-jetbrains) |
+| VS Code | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-nginx-vscode) or [Open VSX](https://open-vsx.org/extension/gmm/gmm-nginx-vscode) |
 
-From a release ZIP: download `gmm-nginx-jetbrains-<version>.zip` from
-[GitHub Releases](https://github.com/JuanTorchia/gmm-nginx-jetbrains/releases), then
-*Settings | Plugins | ⚙ | Install Plugin from Disk*.
+## FAQ and troubleshooting
+
+**Why do I only get highlighting and templates?** The language server needs Node.js. Run `node --version`, set its full path under *Settings | Languages & Frameworks | NGINX*, then restart the language server from *Tools | NGINX*.
+
+**Why is a `.conf` file not detected?** Use a supported name/directory from [Which files are nginx files](#which-files-are-nginx-files). Files claimed by another language plugin are deliberately left alone.
+
+**Why is a certificate reported missing?** Files are resolved inside the project by default. Turn off *Report missing certificate files* when they exist only on the server; enable outside-project reads only when local access is intentional.
+
+**Why is a custom directive unknown?** Add only your compiled module's directive names to *Ignored directives* for the project. The setting is stored in `.idea/gmm-nginx.xml` so the team shares it.
+
+**Where should questions go?** Use [GitHub Discussions](https://github.com/JuanTorchia/gmm-nginx-jetbrains/discussions) for setup/configuration help and the structured issue forms for reproducible plugin defects.
 
 ## Development
 

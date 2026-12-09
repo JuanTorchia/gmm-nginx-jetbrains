@@ -2,6 +2,12 @@
 
 All notable changes to NGINX Config (GMM) for JetBrains IDEs are documented here.
 
+## 0.2.2 - 2026-12-09
+
+- Add seven tested examples for validation, TLS/security lint, certificate checks, proxy conversions, ingress-nginx migration and Gateway API validation.
+- Add install-channel, compatibility and troubleshooting guidance plus complete community health files.
+- Generate the README settings table from the Kotlin settings model and check it in CI.
+
 ## 0.2.1 - 2026-12-09
 
 - Bundle NGINX Config language server 0.8.1, including Node 22 X.509 compatibility and six new nginx.org advisories.

@@ -2,6 +2,7 @@
     <id>net.gmmhub.nginx</id>
     <name>NGINX Config (GMM)</name>
     <vendor email="me@juanchi.dev" url="https://gmmhub.net/">GMM Software Solutions</vendor>
+    <category>Network</category>
 
     <description><![CDATA[
     nginx configuration support that actually lints, free. Catch the mistakes <code>nginx -t</code> would refuse
@@ -84,13 +85,23 @@
     templates work, and the IDE shows a warning with a link to that page.
     <br/><br/>
     Product page: <a href="https://gmmhub.net/products/nginx-jetbrains?utm_source=jetbrains-marketplace&amp;utm_medium=listing&amp;utm_campaign=listing-links-202611&amp;utm_content=nginx-jetbrains-product">gmmhub.net</a> ·
-    Source and issues: <a href="https://github.com/JuanTorchia/gmm-nginx-jetbrains">GitHub</a>
+    <a href="https://github.com/JuanTorchia/gmm-nginx-jetbrains">Source</a> ·
+    <a href="https://github.com/JuanTorchia/gmm-nginx-jetbrains/issues">Issues</a> ·
+    <a href="https://github.com/JuanTorchia/gmm-nginx-jetbrains/discussions">Q&amp;A</a>
     <br/><br/>
     Need help with nginx in your team's workflow?
     <a href="https://gmmhub.net/work-with-gmm?utm_source=jetbrains-marketplace&amp;utm_medium=listing&amp;utm_campaign=listing-links-202611&amp;utm_content=nginx-jetbrains-work">See how to work with GMM</a>.
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.2.2</b>
+    <ul>
+      <li>Adds tested examples for validation, TLS/security lint, certificate checks, proxy conversions,
+          ingress-nginx migration and Gateway API validation.</li>
+      <li>Improves installation, compatibility, troubleshooting and support guidance, with direct links to
+          JetBrains Marketplace, GMM Hub, GitHub Discussions and the sibling VS Code extension.</li>
+      <li>Adds structured issue intake and project contribution, security and conduct policies.</li>
+    </ul>
     <b>0.2.1</b>
     <ul>
       <li>Bundles NGINX Config language server 0.8.1 with Node 22 X.509 compatibility and the latest nginx.org advisories.</li>
