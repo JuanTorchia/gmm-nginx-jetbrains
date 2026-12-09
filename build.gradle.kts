@@ -24,7 +24,7 @@ plugins {
 }
 
 group = "net.gmmhub"
-version = project.findProperty("pluginVersion")?.toString() ?: "0.2.1"
+version = project.findProperty("pluginVersion")?.toString() ?: "0.2.2"
 
 repositories {
     mavenCentral()
@@ -108,14 +108,24 @@ val corpusTest = tasks.register<Exec>("corpusTest") {
     description = "Runs the bundled language server over the pinned real-world corpus."
     dependsOn(extractLanguageServer, fetchNginxCorpus)
     inputs.file(layout.projectDirectory.file("scripts/test-nginx-corpus.cjs"))
+    inputs.dir(layout.projectDirectory.dir("examples"))
     inputs.file(layout.projectDirectory.file(".cache/nginx-corpus/manifest.json"))
     inputs.file(nginxServerDir.map { it.file("server/out/server.js") })
     commandLine("node", layout.projectDirectory.file("scripts/test-nginx-corpus.cjs").asFile.absolutePath)
 }
 
+val docsCheck = tasks.register<Exec>("docsCheck") {
+    group = "verification"
+    description = "Checks that generated README documentation is current."
+    inputs.file(layout.projectDirectory.file("README.md"))
+    inputs.file(layout.projectDirectory.file("src/main/kotlin/net/gmmhub/nginx/NginxSettings.kt"))
+    inputs.file(layout.projectDirectory.file("scripts/generate-readme-settings.cjs"))
+    commandLine("node", layout.projectDirectory.file("scripts/generate-readme-settings.cjs").asFile.absolutePath, "--check")
+}
+
 tasks {
     check {
-        dependsOn(corpusTest)
+        dependsOn(corpusTest, docsCheck)
     }
 
     withType<JavaCompile>().configureEach {

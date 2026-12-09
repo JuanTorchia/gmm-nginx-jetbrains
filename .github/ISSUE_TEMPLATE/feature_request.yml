@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest an improvement to existing editor support
+title: "enhancement: "
+labels: [enhancement, needs-triage]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: Problem, description: "What nginx editing workflow is difficult today?" }
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes: { label: Proposed improvement, description: "Include a safe example when possible." }
+    validations: { required: true }
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Validation, TLS or certificates, Kubernetes, Conversion, IDE integration, Documentation]
+    validations: { required: true }

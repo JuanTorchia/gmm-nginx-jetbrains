@@ -7,6 +7,7 @@ const ROOT = path.join(__dirname, '..');
 const CORPUS = path.join(ROOT, '.cache', 'nginx-corpus');
 const MANIFEST = path.join(CORPUS, 'manifest.json');
 const SERVER = path.join(ROOT, 'build', 'nginx-server', 'extension', 'server', 'out', 'server.js');
+const EXAMPLES = path.join(ROOT, 'examples');
 const STARTUP_BUDGET_MS = 1000;
 const LARGE_FILE_BUDGET_MS = 1000;
 const DIAGNOSTIC_TIMEOUT_MS = 30000;
@@ -25,8 +26,8 @@ async function main() {
   }));
   await client.request('initialize', {
     processId: process.pid,
-    rootUri: pathToFileURL(CORPUS).href,
-    workspaceFolders: [{ uri: pathToFileURL(CORPUS).href, name: 'nginx-corpus' }],
+    rootUri: pathToFileURL(ROOT).href,
+    workspaceFolders: [{ uri: pathToFileURL(ROOT).href, name: 'gmm-nginx-jetbrains' }],
     capabilities: {},
   });
   const startupMs = performance.now() - startedAt;
@@ -39,6 +40,23 @@ async function main() {
     diagnostics.set(params.uri, params.diagnostics);
     waiting.delete(params.uri);
   };
+  const exampleSpecs = [
+    { file: 'production-ready.conf', expected: [], noErrors: true },
+    { file: 'diagnostics.conf', expected: ['proxy-pass-scheme'] },
+    { file: 'tls-security.conf', expected: ['tls-weak-protocol'] },
+    { file: 'certificate-checks.conf', expected: [] },
+    { file: 'proxy-conversion.conf', expected: [] },
+    { file: 'ingress-nginx.yaml', expected: ['ingress-nginx-risky-snippet'] },
+    { file: 'gateway-api.yaml', expected: ['gateway-tls-certificate-required'] },
+  ];
+  for (const example of exampleSpecs) {
+    const absolute = path.join(EXAMPLES, example.file);
+    const uri = pathToFileURL(absolute).href;
+    waiting.add(uri);
+    client.notify('textDocument/didOpen', {
+      textDocument: { uri, languageId: example.file.endsWith('.yaml') ? 'yaml' : 'nginx', version: 1, text: fs.readFileSync(absolute, 'utf8') },
+    });
+  }
   for (const file of manifest.files) {
     const absolute = path.join(CORPUS, 'files', file.relative);
     const uri = pathToFileURL(absolute).href;
@@ -48,6 +66,18 @@ async function main() {
     });
   }
   await waitUntil(() => waiting.size === 0, DIAGNOSTIC_TIMEOUT_MS, () => `${waiting.size} corpus documents never received diagnostics`);
+
+  for (const example of exampleSpecs) {
+    const uri = pathToFileURL(path.join(EXAMPLES, example.file)).href;
+    const items = diagnostics.get(uri) ?? [];
+    if (example.noErrors && items.some((item) => item.severity === 1)) {
+      throw new Error(`${example.file} has unexpected errors: ${items.map((item) => item.message).join('; ')}`);
+    }
+    const codes = items.map((item) => String(typeof item.code === 'object' ? item.code.value : item.code));
+    for (const expected of example.expected) {
+      if (!codes.includes(expected)) throw new Error(`${example.file} did not report ${expected}; got: ${codes.join(', ')}`);
+    }
+  }
 
   const syntaxErrors = [];
   const diagnosticDetails = [];
@@ -79,7 +109,7 @@ async function main() {
   client.notify('exit');
   await client.close();
   const summary = [...diagnosticsByCode].sort((a, b) => a[0].localeCompare(b[0])).map(([code, count]) => `${code}=${count}`).join(', ');
-  console.log(`Corpus: ${manifest.files.length} files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms.`);
+  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms.`);
   if (process.env.CORPUS_VERBOSE === '1') console.log(diagnosticDetails.sort().join('\n'));
 }
 
