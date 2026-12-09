@@ -31,7 +31,7 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
   in `location`/`if`/`rewrite`/`map`/`server_name` regexes.
 - **CVE advisor**: your nginx version (from `nginx -v` or the settings) against every nginx.org security advisory,
   shown on the directive that enables the vulnerable feature, with the release that fixes it.
-- **TLS lint** against the [Mozilla Server Side TLS](https://ssl-config.mozilla.org/) intermediate or modern
+- **TLS lint** against the [TLSRef Configurator](https://configurator.tlsref.org/) intermediate or modern
   profile: protocols, ciphers, DH parameters, HSTS, OCSP stapling, cipher order, session tickets.
 - **ingress-nginx migration** in Kubernetes Ingress and Helm values YAML: annotation docs, completion and value
   validation; retirement, deprecated annotation and risky snippet diagnostics; and mappings to Gateway API,
@@ -80,7 +80,8 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 
 ## Requirements
 
-- A JetBrains IDE 2026.1.4 or later with the platform LSP support (IntelliJ IDEA, PyCharm, WebStorm, GoLand, …).
+- A JetBrains IDE 2026.1.4 or later with platform LSP support: IntelliJ IDEA, WebStorm, PhpStorm, PyCharm,
+  DataSpell, RubyMine, CLion, DataGrip, GoLand, Rider or RustRover.
 - **Node.js** (current LTS) to run the language server. `node` from `PATH`, or the path set in
   *Settings | Languages & Frameworks | NGINX*. Without it, highlighting and live templates still work and the IDE
   shows a warning with a link to the settings.
@@ -106,11 +107,11 @@ another plugin claims stay with that plugin.
 | Setting | Default | Description |
 |---|---|---|
 | This project: Ignored directives | empty | Directives of your nginx modules. Stored in `.idea/gmm-nginx.xml` to share with the team. |
-| This project: Mozilla TLS profile | same as all projects | Overrides the profile for this project. |
+| This project: TLSRef profile | same as all projects | Overrides the profile for this project. |
 | Node.js executable | empty | Empty means `node` from `PATH`. |
 | nginx executable | empty | For *Test Configuration*. Empty means `nginx` from `PATH`. |
 | Validate nginx files | on | Also: report unknown directives, ignored directives, report missing certificate files. |
-| Check TLS settings against the Mozilla profile | on, intermediate | Plus a list of turned-off TLS rules. |
+| Check TLS settings against the TLSRef profile | on, intermediate | Plus a list of turned-off TLS rules. |
 | Report security misconfigurations | on | Plus a list of turned-off security rules. |
 | Test Configuration runs | Local nginx | Or a Docker image (default `nginx:stable-alpine`) or a running container. |
 | Report known vulnerabilities | on | CVE advisor; *nginx version* empty means `nginx -v`. |
@@ -142,6 +143,7 @@ Requirements: JDK 21 (Gradle toolchains can provision it).
 ./gradlew buildPlugin   # build/distributions/gmm-nginx-jetbrains-<version>.zip
 ./gradlew runIde        # IntelliJ IDEA sandbox that opens demo/
 ./gradlew verifyPlugin  # Plugin Verifier on the IDEs in build.gradle.kts
+./gradlew corpusTest    # fetch 139 pinned public files and exercise the bundled LSP
 ```
 
 Each IDE the verifier downloads takes 3-4 GB once extracted. To reuse IDEs already on disk:
@@ -160,6 +162,13 @@ To move to a new release:
 2. `curl -sL https://open-vsx.org/api/gmm/gmm-nginx-vscode/<version>/file/gmm.gmm-nginx-vscode-<version>.vsix | sha256sum`
 3. Update both properties, run `./gradlew clean test buildPlugin`, check the demo in `./gradlew runIde`, and mention
    the server version in the change notes in `plugin.xml`.
+
+### Real-world corpus
+
+`test/corpus/sources.json` pins 139 nginx configs, ingress manifests and Gateway API examples from four licensed
+public repositories. `./gradlew corpusTest` downloads them into the ignored `.cache` directory, opens every file
+through the exact bundled LSP and enforces sub-second startup and 5,001-line diagnostic budgets. The regular
+`check` task and CI both depend on it.
 
 ### Release
 

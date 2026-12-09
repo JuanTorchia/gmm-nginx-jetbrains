@@ -2,6 +2,7 @@ package net.gmmhub.nginx
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -29,8 +30,10 @@ class NginxConfigTestTest {
         val missing = File(temp.root, "missing").path
         assertEquals(ExecutableLookup.ConfiguredPathInvalid(missing), NginxExecutables.resolve("nginx", missing) { onPath })
         val bin = temp.newFolder("bin")
-        val node = File(bin, "node").apply { createNewFile(); setExecutable(true) }
-        assertEquals(node, NginxExecutables.findOnPath("node", bin.path, listOf("")))
+        val extension = if (File.pathSeparatorChar == ';') ".exe" else ""
+        val node = File(bin, "node$extension").apply { createNewFile(); setExecutable(true) }
+        assertEquals(node, NginxExecutables.findOnPath("node", bin.path, listOf(extension)) { it == node })
+        assertNotNull(NginxExecutables.findOnPath("node", System.getenv("PATH")))
     }
 
     @Test

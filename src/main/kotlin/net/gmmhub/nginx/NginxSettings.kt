@@ -234,8 +234,8 @@ class NginxSettings : SimplePersistentStateComponent<NginxSettings.SettingsState
 
         /** Same profiles as the VS Code `nginx.tls.profile` setting. */
         val TLS_PROFILES: Map<String, String> = linkedMapOf(
-            "intermediate" to "Mozilla intermediate (TLSv1.2 and TLSv1.3)",
-            "modern" to "Mozilla modern (TLSv1.3 only)",
+            "intermediate" to "TLSRef intermediate (TLSv1.2 and TLSv1.3)",
+            "modern" to "TLSRef modern (TLSv1.3 only)",
         )
 
         val TLS_RULES = listOf(

@@ -2,6 +2,16 @@
 
 All notable changes to NGINX Config (GMM) for JetBrains IDEs are documented here.
 
+## 0.2.1 - 2026-12-09
+
+- Bundle NGINX Config language server 0.8.1, including Node 22 X.509 compatibility and six new nginx.org advisories.
+- Exercise 139 revision-pinned nginx configs and Kubernetes manifests through the bundled language server in CI,
+  with sub-second startup and 5,001-line diagnostic budgets.
+- Verify the plugin against IntelliJ IDEA 2026.1.4, 2026.2.3, 2026.3, the latest public 2026.3 preview and
+  PyCharm 2026.3.1, plus Windows and macOS smoke builds.
+- Replace eight deprecated API usages and six compiler-generated experimental API usages reported by Plugin Verifier.
+- Replace the moved Mozilla SSL Configuration Generator link and names with TLSRef.
+
 ## 0.2.0 - 2026-12-07
 
 - Bundle NGINX Config language server 0.7.0.

@@ -66,7 +66,7 @@ internal object NginxConfigTest {
         ERROR_LOCATION.find(output)?.let { Location(it.groupValues[1], it.groupValues[2].toInt()) }
 
     /** The current file when nginx can load it on its own, otherwise the project's `nginx.conf`. */
-    fun findMainConfig(project: Project, current: VirtualFile?): VirtualFile? = ReadAction.compute<VirtualFile?, RuntimeException> {
+    fun findMainConfig(project: Project, current: VirtualFile?): VirtualFile? = ReadAction.computeBlocking<VirtualFile?, RuntimeException> {
         current?.takeIf { NginxFiles.isNginxConfig(it) && NginxDetection.isMainConfig(String(it.contentsToByteArray(), it.charset)) }
             ?: FilenameIndex.getVirtualFilesByName("nginx.conf", GlobalSearchScope.projectScope(project))
                 .minByOrNull { it.path.length }

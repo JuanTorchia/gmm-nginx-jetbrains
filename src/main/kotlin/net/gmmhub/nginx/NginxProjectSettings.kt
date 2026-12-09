@@ -10,7 +10,7 @@ import com.intellij.openapi.project.Project
 
 /**
  * Settings a team shares through `.idea/gmm-nginx.xml`: the directives of the modules its nginx is built with,
- * and the Mozilla TLS profile its servers follow.
+ * and the TLSRef profile its servers follow.
  */
 @Service(Service.Level.PROJECT)
 @State(name = "NginxProjectSettings", storages = [Storage("gmm-nginx.xml")])
