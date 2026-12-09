@@ -8,6 +8,8 @@ out/
 # Gradle
 .gradle/
 build/
+.cache/
+__pycache__/
 .intellijPlatform/
 allure-results/
 

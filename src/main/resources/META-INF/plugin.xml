@@ -25,7 +25,7 @@
       <li>CVE advisor: your nginx version (from <code>nginx -v</code> or the settings) checked against every nginx.org
           security advisory, reported on the directive that turns the vulnerable feature on (HTTP/2, HTTP/3,
           <code>resolver</code>, <code>mp4</code>, …) with the release that fixes it.</li>
-      <li>TLS lint against the Mozilla Server Side TLS profiles (intermediate or modern): weak protocols, ciphers
+      <li>TLS lint against the <a href="https://configurator.tlsref.org/">TLSRef Server Side TLS</a> profiles (intermediate or modern): weak protocols, ciphers
           and DH parameters, HSTS, OCSP stapling without a resolver, cipher order and session tickets.</li>
       <li>Certificates behind <code>ssl_certificate</code>, <code>ssl_certificate_key</code> and
           <code>ssl_trusted_certificate</code>: hover with subject, SANs, issuer and expiry, and diagnostics for
@@ -54,7 +54,7 @@
           Gateways/listeners, route hostnames, Services/ports, ReferenceGrants, filters and TLS certificates.</li>
       <li>Structure view, breadcrumbs and folding by block.</li>
       <li>48 live templates: reverse proxy, static site, SPA, PHP-FPM, WebSocket, gRPC, redirects, security
-          headers, HSTS, CORS, Mozilla TLS, OCSP, rate limiting, caching, JSON logs, stream proxy and more.</li>
+          headers, HSTS, CORS, TLSRef, OCSP, rate limiting, caching, JSON logs, stream proxy and more.</li>
       <li><i>Tools | NGINX | Test Configuration (nginx -t)</i> runs a local nginx, a Docker image with the config
           mounted read-only, or <code>docker exec</code> in a running container, and jumps to the line nginx blames.</li>
       <li><i>Tools | NGINX | Follow nginx Log…</i> tails the <code>error_log</code>/<code>access_log</code> files of the
@@ -70,7 +70,7 @@
     folder) when the content looks like nginx, and by content in other <code>.conf</code> files that no other plugin
     claims. Apache configs in the same folders are left alone.
     <br/><br/>
-    Team settings (directives of the modules your nginx is built with, Mozilla TLS profile) are stored in
+    Team settings (directives of the modules your nginx is built with, TLSRef profile) are stored in
     <code>.idea/gmm-nginx.xml</code>, so they can be committed.
     <br/><br/>
     Powered by the same language server as the
@@ -91,14 +91,13 @@
     ]]></description>
 
     <change-notes><![CDATA[
-    <b>0.2.0</b>
+    <b>0.2.1</b>
     <ul>
-      <li>Bundles NGINX Config language server 0.7.0.</li>
-      <li>Adds ingress-nginx annotation lint, docs, completion, value validation and migration guidance to
-          Kubernetes Ingress and Helm values YAML without replacing the IDE's YAML support.</li>
-      <li>Adds Kubernetes Gateway API completion, official-CRD hover and workspace semantic diagnostics.</li>
-      <li>Adds side-by-side conversion of the server under the cursor to Caddyfile or Traefik dynamic YAML,
-          preserving unsupported directives as TODO comments.</li>
+      <li>Bundles NGINX Config language server 0.8.1 with Node 22 X.509 compatibility and the latest nginx.org advisories.</li>
+      <li>Validates 139 pinned real-world nginx and Kubernetes files with sub-second startup and large-file budgets.</li>
+      <li>Verifies compatibility from the minimum supported IDE through the latest public preview and PyCharm 2026.3.1.</li>
+      <li>Removes deprecated and experimental JetBrains API usages reported by Plugin Verifier.</li>
+      <li>Updates the moved SSL Configuration Generator link and names to TLSRef.</li>
     </ul>
     ]]></change-notes>
 

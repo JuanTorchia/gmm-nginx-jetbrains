@@ -5,7 +5,6 @@ import com.intellij.openapi.fileTypes.SyntaxHighlighterFactory
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.testFramework.LightVirtualFile
-import org.jetbrains.plugins.textmate.TextMateLanguage
 import org.jetbrains.plugins.textmate.language.syntax.highlighting.TextMateSyntaxHighlighterFactory
 
 /**
@@ -21,8 +20,7 @@ class NginxSyntaxHighlighterFactory : SyntaxHighlighterFactory() {
         if (virtualFile != null && NginxFiles.isNginxConfig(virtualFile)) {
             return textMate.getSyntaxHighlighter(project, GRAMMAR_FILE)
         }
-        val next = LANGUAGE_FACTORY.allForLanguage(TextMateLanguage.LANGUAGE).firstOrNull { it !is NginxSyntaxHighlighterFactory }
-        return (next ?: textMate).getSyntaxHighlighter(project, virtualFile)
+        return textMate.getSyntaxHighlighter(project, virtualFile)
     }
 
     companion object {

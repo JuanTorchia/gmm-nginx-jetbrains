@@ -27,7 +27,7 @@ class NginxConfigurable(private val project: Project) : BoundConfigurable("NGINX
                         .align(AlignX.FILL)
                         .comment("Directives of modules your nginx is built with. Stored in <code>.idea/gmm-nginx.xml</code>, so the team shares them.")
                 }
-                row("Mozilla TLS profile:") {
+                row("TLSRef profile:") {
                     comboBox(
                         listOf(USE_DEFAULT) + NginxSettings.TLS_PROFILES.keys,
                         textListCellRenderer { if (it == USE_DEFAULT) "Same as all projects" else NginxSettings.TLS_PROFILES[it] ?: it },
@@ -92,7 +92,7 @@ class NginxConfigurable(private val project: Project) : BoundConfigurable("NGINX
                 }
             }
             row {
-                checkBox("Check TLS settings against the Mozilla profile:")
+                checkBox("Check TLS settings against the TLSRef profile:")
                     .bindSelected(settings::tlsLintEnabled)
                 comboBox(
                     NginxSettings.TLS_PROFILES.keys,

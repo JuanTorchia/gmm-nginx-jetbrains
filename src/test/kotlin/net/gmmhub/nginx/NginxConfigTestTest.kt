@@ -1,6 +1,7 @@
 package net.gmmhub.nginx
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -29,16 +30,19 @@ class NginxConfigTestTest {
         val missing = File(temp.root, "missing").path
         assertEquals(ExecutableLookup.ConfiguredPathInvalid(missing), NginxExecutables.resolve("nginx", missing) { onPath })
         val bin = temp.newFolder("bin")
-        val node = File(bin, "node").apply { createNewFile(); setExecutable(true) }
-        assertEquals(node, NginxExecutables.findOnPath("node", bin.path, listOf("")))
+        val extension = if (File.pathSeparatorChar == ';') ".exe" else ""
+        val node = File(bin, "node$extension").apply { createNewFile(); setExecutable(true) }
+        assertEquals(node, NginxExecutables.findOnPath("node", bin.path, listOf(extension)) { it == node })
+        assertNotNull(NginxExecutables.findOnPath("node", System.getenv("PATH")))
     }
 
     @Test
     fun `runs a Docker image with the config folder mounted read-only`() {
         val config = File(temp.root, "nginx.conf").toPath()
-        val command = NginxConfigTest.dockerImageCommand(File("/usr/bin/docker"), "nginx:1.27", config)
+        val docker = File(temp.root, if (File.pathSeparatorChar == ';') "docker.exe" else "docker")
+        val command = NginxConfigTest.dockerImageCommand(docker, "nginx:1.27", config)
         assertEquals(
-            listOf("/usr/bin/docker", "run", "--rm", "--network", "none", "-v", "${temp.root}:/etc/nginx:ro", "nginx:1.27", "nginx", "-t", "-c", "/etc/nginx/nginx.conf"),
+            listOf(docker.path, "run", "--rm", "--network", "none", "-v", "${temp.root}:/etc/nginx:ro", "nginx:1.27", "nginx", "-t", "-c", "/etc/nginx/nginx.conf"),
             command.commandLine.getCommandLineList(null),
         )
         assertEquals(File(temp.root, "conf.d/app.conf").path, command.localPath("/etc/nginx/conf.d/app.conf"))
@@ -46,8 +50,9 @@ class NginxConfigTestTest {
 
     @Test
     fun `maps container paths only when the project mirrors them`() {
-        val command = NginxConfigTest.dockerContainerCommand(File("/usr/bin/docker"), "web", null)
-        assertEquals(listOf("/usr/bin/docker", "exec", "web", "nginx", "-t"), command.commandLine.getCommandLineList(null))
+        val docker = File(temp.root, if (File.pathSeparatorChar == ';') "docker.exe" else "docker")
+        val command = NginxConfigTest.dockerContainerCommand(docker, "web", null)
+        assertEquals(listOf(docker.path, "exec", "web", "nginx", "-t"), command.commandLine.getCommandLineList(null))
         assertNull(command.localPath("/etc/nginx/nginx.conf"))
     }
 

@@ -29,7 +29,7 @@ Legend: **Yes** = covered free in 0.1.0 · **Partial** = covered in part · **Le
 | Gixy-style audit: `alias` traversal | **Yes** | `sec-alias-traversal` |
 | `if` is evil | **Yes** | `sec-if-in-location` |
 | HSTS header | **Yes** | `tls-hsts-missing`, `tls-hsts-short-max-age` (with quick fix) |
-| Weak SSL/TLS | **Yes** | 10 rules against the Mozilla intermediate/modern profile, with quick fixes |
+| Weak SSL/TLS | **Yes** | 10 rules against the TLSRef intermediate/modern profile, with quick fixes |
 | Version disclosure | **Yes** | `sec-server-tokens` |
 | Header inheritance (`add_header` dropped in nested blocks) | **Yes** | `sec-add-header-inheritance` |
 | Host header spoofing / SSRF via `$host` | **Yes** | `sec-host-spoofing` covers `proxy_pass http://$host` and redirects. A general SSRF/open-proxy rule for arbitrary variables needs data-flow analysis and is left out on purpose (false positives) |

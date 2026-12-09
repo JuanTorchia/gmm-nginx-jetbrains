@@ -1,9 +1,11 @@
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 import java.net.URI
 import java.security.MessageDigest
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
@@ -22,7 +24,7 @@ plugins {
 }
 
 group = "net.gmmhub"
-version = project.findProperty("pluginVersion")?.toString() ?: "0.2.0"
+version = project.findProperty("pluginVersion")?.toString() ?: "0.2.1"
 
 repositories {
     mavenCentral()
@@ -92,7 +94,30 @@ val extractLanguageServer = tasks.register<Sync>("extractLanguageServer") {
     into(nginxServerDir)
 }
 
+val fetchNginxCorpus = tasks.register<Exec>("fetchNginxCorpus") {
+    group = "verification"
+    description = "Fetches 50-200 pinned public nginx and Kubernetes corpus files."
+    inputs.file(layout.projectDirectory.file("test/corpus/sources.json"))
+    inputs.file(layout.projectDirectory.file("scripts/fetch-nginx-corpus.cjs"))
+    outputs.file(layout.projectDirectory.file(".cache/nginx-corpus/manifest.json"))
+    commandLine("node", layout.projectDirectory.file("scripts/fetch-nginx-corpus.cjs").asFile.absolutePath)
+}
+
+val corpusTest = tasks.register<Exec>("corpusTest") {
+    group = "verification"
+    description = "Runs the bundled language server over the pinned real-world corpus."
+    dependsOn(extractLanguageServer, fetchNginxCorpus)
+    inputs.file(layout.projectDirectory.file("scripts/test-nginx-corpus.cjs"))
+    inputs.file(layout.projectDirectory.file(".cache/nginx-corpus/manifest.json"))
+    inputs.file(nginxServerDir.map { it.file("server/out/server.js") })
+    commandLine("node", layout.projectDirectory.file("scripts/test-nginx-corpus.cjs").asFile.absolutePath)
+}
+
 tasks {
+    check {
+        dependsOn(corpusTest)
+    }
+
     withType<JavaCompile>().configureEach {
         sourceCompatibility = "21"
         targetCompatibility = "21"
@@ -101,6 +126,7 @@ tasks {
     withType<KotlinCompile>().configureEach {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)
+            jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
             apiVersion.set(KotlinVersion.KOTLIN_2_3)
             languageVersion.set(KotlinVersion.KOTLIN_2_3)
         }
@@ -121,6 +147,11 @@ tasks {
         from(layout.projectDirectory.file("src/main/textmate/package.json")) {
             into("$pluginDir/textmate/nginx")
         }
+    }
+
+    // Keep concurrent repository verifier runs from deleting each other's extracted plugin directory.
+    withType<VerifyPluginTask>().configureEach {
+        jvmArgs("-Dplugin.verifier.home.dir=${layout.buildDirectory.dir("plugin-verifier-home").get().asFile.absolutePath}")
     }
 
     runIde {
@@ -157,8 +188,10 @@ intellijPlatform {
             } else {
                 create(IntelliJPlatformType.IntellijIdea, "2026.1.4")
                 create(IntelliJPlatformType.IntellijIdea, "2026.2.3")
-                create(IntelliJPlatformType.IntellijIdea, "263.7307.44")
-                create(IntelliJPlatformType.PyCharm, "263.7307.50")
+                create(IntelliJPlatformType.IntellijIdea, "2026.3")
+                // Latest public preview as of 2026-12-09; keep an explicit build for reproducible verification.
+                create(IntelliJPlatformType.IntellijIdea, "263.8311.30")
+                create(IntelliJPlatformType.PyCharm, "2026.3.1")
             }
         }
     }

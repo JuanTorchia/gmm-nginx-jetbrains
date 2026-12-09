@@ -52,7 +52,7 @@ internal object NginxLogs {
             .toList()
 
     /** Log files the project's nginx configs write to and that exist on this machine. */
-    fun configuredLogFiles(project: Project): List<File> = ReadAction.compute<List<File>, RuntimeException> {
+    fun configuredLogFiles(project: Project): List<File> = ReadAction.computeBlocking<List<File>, RuntimeException> {
         val files = mutableListOf<File>()
         ProjectFileIndex.getInstance(project).iterateContent { file ->
             if (!file.isDirectory && NginxFiles.isNginxConfig(file)) {
