@@ -7,9 +7,9 @@ import org.junit.Test
 class NginxDetectionTest {
     @Test
     fun `matches nginx file names`() {
-        listOf("nginx.conf", "nginx-proxy.conf", "fastcgi_params", "proxy_params", "site.nginx", "app.nginx.conf", "x.nginxconf")
+        listOf("nginx.conf", "nginx-proxy.conf", "fastcgi_params", "proxy_params", "site.nginx", "app.nginx.conf", "x.nginxconf", "nginx.conf.j2", "site.nginx.j2")
             .forEach { assertTrue(it, NginxDetection.matchesByName(it)) }
-        listOf("default.conf", "httpd.conf", "nginx.txt").forEach { assertFalse(it, NginxDetection.matchesByName(it)) }
+        listOf("default.conf", "httpd.conf", "nginx.txt", "redis.conf.j2").forEach { assertFalse(it, NginxDetection.matchesByName(it)) }
     }
 
     @Test
@@ -19,6 +19,8 @@ class NginxDetectionTest {
         assertTrue(NginxDetection.isLocationCandidate("app.conf", listOf("conf.d")))
         assertTrue(NginxDetection.isLocationCandidate("default.conf.template", listOf("templates")))
         assertTrue(NginxDetection.isLocationCandidate("app.template", listOf("templates", "nginx")))
+        assertTrue(NginxDetection.isLocationCandidate("vhost.conf.j2", listOf("templates", "nginx", "roles")))
+        assertTrue(NginxDetection.isLocationCandidate("site.conf.j2", listOf("templates")))
         assertFalse(NginxDetection.isLocationCandidate("app.ini", listOf("conf.d")))
         assertFalse(NginxDetection.isLocationCandidate("app.template", listOf("templates")))
     }

@@ -67,7 +67,7 @@
     </ul>
     Files are recognized by name (<code>nginx.conf</code>, <code>nginx*.conf</code>, <code>*.nginx</code>,
     <code>fastcgi_params</code>, <code>proxy_params</code>, …), by location (<code>sites-available/</code>,
-    <code>sites-enabled/</code>, <code>conf.d/*.conf</code>, <code>*.conf.template</code>, an <code>nginx/</code>
+    <code>sites-enabled/</code>, <code>conf.d/*.conf</code>, <code>*.conf.template</code>, Ansible <code>*.conf.j2</code>, an <code>nginx/</code>
     folder) when the content looks like nginx, and by content in other <code>.conf</code> files that no other plugin
     claims. Apache configs in the same folders are left alone.
     <br/><br/>
@@ -94,6 +94,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.2.4</b>
+    <ul>
+      <li>Bundles NGINX Config language server 0.8.3.</li>
+      <li>Ansible/Jinja templates (<code>*.conf.j2</code>, <code>nginx.conf.j2</code>, <code>*.nginx.j2</code>) are
+          recognized, and their <code>{{ }}</code>, <code>{% %}</code> and <code>{# #}</code> no longer produce false diagnostics.</li>
+      <li>A regular expression with an unquoted <code>{n,m}</code> quantifier gets one clear error and a quick fix that quotes it.</li>
+      <li>Adds njs 1.0.3 <code>js_fetch_conf_command</code> and the new <code>js_fetch_protocols</code> default.</li>
+    </ul>
     <b>0.2.3</b>
     <ul>
       <li>Bundles NGINX Config language server 0.8.2.</li>

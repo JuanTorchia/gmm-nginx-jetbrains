@@ -104,9 +104,10 @@ The seven commented files in [`examples/`](examples/) are opened and asserted by
 ## Which files are nginx files
 
 - By name: `nginx.conf`, `nginx*.conf`, `*.nginx`, `*.nginxconf`, `*.nginx.conf`, `fastcgi_params`,
-  `fastcgi.conf`, `scgi_params`, `uwsgi_params`, `proxy_params`.
+  `fastcgi.conf`, `scgi_params`, `uwsgi_params`, `proxy_params`, and their Jinja templates `nginx*.conf.j2`, `*.nginx.j2`.
 - By location, when the content looks like nginx: files in `sites-available/` and `sites-enabled/`, `.conf` files
-  in `conf.d/`, `*.conf.template` (official Docker image) and `.conf`/`.template` files under an `nginx/` folder.
+  in `conf.d/`, `*.conf.template` (official Docker image), `*.conf.j2` (Ansible) and `.conf`/`.template` files under
+  an `nginx/` folder.
   Apache files (`<VirtualHost>`) and php-fpm pools in the same folders are left alone.
 - Any other `.conf` file that starts like a main config (`user`, `worker_processes`, `events {`, `http {`) or has a
   `server {` block with `listen`/`server_name`.
