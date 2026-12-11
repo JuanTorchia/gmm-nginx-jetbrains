@@ -2,6 +2,14 @@
 
 All notable changes to NGINX Config (GMM) for JetBrains IDEs are documented here.
 
+## 0.3.0 - 2026-12-11
+
+- Add *Tools | NGINX | ingress-nginx Migration Report*, as in the VS Code extension: a Markdown report of the
+  project's ingress-nginx annotations and resources with their Gateway API, Traefik, F5 NGINX Ingress and HAProxy
+  equivalents, risky snippets, an ingress2gateway command, validated HTTPRoute drafts and a cutover checklist,
+  built by the bundled language server.
+- Bundle NGINX Config language server 0.9.0.
+
 ## 0.2.4 - 2026-12-11
 
 - Bundle NGINX Config language server 0.8.3: Ansible/Jinja templates (`*.conf.j2`, `nginx.conf.j2`, `*.nginx.j2`)

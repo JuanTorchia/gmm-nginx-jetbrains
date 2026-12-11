@@ -9,6 +9,8 @@ import com.intellij.notification.NotificationType
 import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.project.DumbAwareAction
+import com.intellij.openapi.project.Project
+import com.intellij.platform.lsp.api.LspClient
 import com.intellij.platform.lsp.api.LspClientManager
 import com.intellij.platform.lsp.api.LspServerState
 import com.intellij.testFramework.LightVirtualFile
@@ -66,9 +68,7 @@ abstract class NginxConvertAction(
         val project = e.project ?: return
         val file = e.getData(CommonDataKeys.VIRTUAL_FILE) ?: return
         val editor = e.getData(CommonDataKeys.EDITOR) ?: return
-        val client = LspClientManager.getInstance(project)
-            .getClients(NginxLspIntegrationProvider::class.java)
-            .firstOrNull { it.state == LspServerState.Running }
+        val client = runningClient(project)
         if (client == null) {
             conversionError(project, "The NGINX language server is still starting. Try the conversion again in a moment.")
             return
@@ -100,6 +100,45 @@ abstract class NginxConvertAction(
     }
 }
 
+/** Lists the workspace's ingress-nginx annotations with their Gateway API, Traefik and HAProxy equivalents. */
+class NginxIngressMigrationReportAction : NginxProjectAction() {
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        FileDocumentManager.getInstance().saveAllDocuments()
+        val client = runningClient(project)
+        if (client == null) {
+            reportError(
+                project,
+                "Open an nginx configuration or an ingress-nginx manifest so the NGINX language server starts, then run the report again.",
+            )
+            return
+        }
+        ApplicationManager.getApplication().executeOnPooledThread {
+            try {
+                val report = client.sendRequestSync { (it as NginxLanguageServer).ingressMigrationReport() }
+                    ?: throw IllegalStateException("The language server did not answer.")
+                ApplicationManager.getApplication().invokeLater {
+                    FileEditorManagerEx.getInstanceEx(project).openFile(LightVirtualFile(REPORT_NAME, report), true, true)
+                }
+            } catch (error: Exception) {
+                ApplicationManager.getApplication().invokeLater {
+                    reportError(project, error.cause?.message ?: error.message ?: "The report failed.")
+                }
+            }
+        }
+    }
+
+    private fun reportError(project: Project, message: String) {
+        NginxNotifications.group()
+            .createNotification("ingress-nginx migration report failed", message, NotificationType.ERROR)
+            .notify(project)
+    }
+
+    private companion object {
+        const val REPORT_NAME = "ingress-nginx-migration-report.md"
+    }
+}
+
 class NginxConvertToCaddyAction : NginxConvertAction("nginx.convertServerToCaddy", "Caddyfile")
 
 class NginxConvertToTraefikAction : NginxConvertAction("nginx.convertServerToTraefik", "nginx-traefik.yaml")
@@ -115,7 +154,12 @@ internal object NginxConversion {
     }
 }
 
-private fun conversionError(project: com.intellij.openapi.project.Project, message: String) {
+private fun runningClient(project: Project): LspClient? =
+    LspClientManager.getInstance(project)
+        .getClients(NginxLspIntegrationProvider::class.java)
+        .firstOrNull { it.state == LspServerState.Running }
+
+private fun conversionError(project: Project, message: String) {
     NginxNotifications.group()
         .createNotification("NGINX conversion failed", message, NotificationType.ERROR)
         .notify(project)
