@@ -94,6 +94,10 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.2.3</b>
+    <ul>
+      <li>Bundles NGINX Config language server 0.8.2.</li>
+    </ul>
     <b>0.2.2</b>
     <ul>
       <li>Adds tested examples for validation, TLS/security lint, certificate checks, proxy conversions,
