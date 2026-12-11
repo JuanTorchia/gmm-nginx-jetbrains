@@ -51,6 +51,9 @@
       <li>ingress-nginx retirement lint and migration guidance in Kubernetes Ingress YAML: annotation docs,
           completion and validation, risky snippet warnings, and mappings to Gateway API, Traefik and F5 NGINX
           Ingress. YAML keeps its native highlighting and formatting.</li>
+      <li><i>Tools | NGINX | ingress-nginx Migration Report</i>: every ingress-nginx annotation and resource in the
+          project with its Gateway API, Traefik, F5 NGINX Ingress and HAProxy equivalent, risky snippets,
+          HTTPRoute drafts validated against the project's Gateway API resources, and a cutover checklist.</li>
       <li>Kubernetes Gateway API v1/v1beta1 completion and official-CRD hover, with workspace diagnostics for
           Gateways/listeners, route hostnames, Services/ports, ReferenceGrants, filters and TLS certificates.</li>
       <li>Structure view, breadcrumbs and folding by block.</li>
@@ -94,6 +97,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.3.0</b>
+    <ul>
+      <li><i>Tools | NGINX | ingress-nginx Migration Report</i>, as in the VS Code extension: a Markdown report of
+          the project's ingress-nginx annotations and resources with their Gateway API, Traefik, F5 NGINX Ingress
+          and HAProxy equivalents, risky snippets, an ingress2gateway command, validated HTTPRoute drafts and a
+          cutover checklist. The bundled language server builds it.</li>
+      <li>Bundles NGINX Config language server 0.9.0.</li>
+    </ul>
     <b>0.2.4</b>
     <ul>
       <li>Bundles NGINX Config language server 0.8.3.</li>
@@ -165,6 +176,9 @@
             <action id="net.gmmhub.nginx.ConvertToTraefik" class="net.gmmhub.nginx.NginxConvertToTraefikAction"
                     text="Convert to Traefik Dynamic Config (YAML)"
                     description="Convert the nginx server under the cursor to Traefik dynamic YAML"/>
+            <action id="net.gmmhub.nginx.IngressMigrationReport" class="net.gmmhub.nginx.NginxIngressMigrationReportAction"
+                    text="ingress-nginx Migration Report"
+                    description="List the project's ingress-nginx annotations with their Gateway API, Traefik and HAProxy equivalents"/>
             <action id="net.gmmhub.nginx.RestartServer" class="net.gmmhub.nginx.NginxRestartServerAction"
                     text="Restart NGINX Language Server"
                     description="Stop the NGINX language server and start it again"/>

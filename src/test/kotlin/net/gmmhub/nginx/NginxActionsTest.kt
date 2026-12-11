@@ -11,5 +11,11 @@ class NginxActionsTest : BasePlatformTestCase() {
         assertInstanceOf(actions.getAction("net.gmmhub.nginx.ConvertToCaddy"), NginxConvertToCaddyAction::class.java)
         assertInstanceOf(actions.getAction("net.gmmhub.nginx.ConvertToTraefik"), NginxConvertToTraefikAction::class.java)
         assertInstanceOf(actions.getAction("net.gmmhub.nginx.RestartServer"), NginxRestartServerAction::class.java)
+        assertInstanceOf(actions.getAction("net.gmmhub.nginx.IngressMigrationReport"), NginxIngressMigrationReportAction::class.java)
+    }
+
+    fun `test the migration report uses the request of the bundled server`() {
+        val method = NginxLanguageServer::class.java.getMethod("ingressMigrationReport")
+        assertEquals("nginx/ingressMigrationReport", method.getAnnotation(org.eclipse.lsp4j.jsonrpc.services.JsonRequest::class.java).value)
     }
 }

@@ -33,9 +33,12 @@ import org.eclipse.lsp4j.CodeLens
 import org.eclipse.lsp4j.Command
 import org.eclipse.lsp4j.ConfigurationItem
 import org.eclipse.lsp4j.Diagnostic
+import org.eclipse.lsp4j.jsonrpc.services.JsonRequest
+import org.eclipse.lsp4j.services.LanguageServer
 import java.awt.event.MouseEvent
 import java.io.File
 import java.nio.file.Path
+import java.util.concurrent.CompletableFuture
 
 class NginxLspIntegrationProvider : LspIntegrationProvider, PluginAware {
     private lateinit var plugin: PluginDescriptor
@@ -101,6 +104,13 @@ internal object NginxNotifications {
     fun group() = NotificationGroupManager.getInstance().getNotificationGroup("NGINX Config (GMM)")
 }
 
+/** Requests the bundled server handles beyond the LSP specification. */
+interface NginxLanguageServer : LanguageServer {
+    /** Markdown report of the workspace's ingress-nginx annotations and their migration targets. */
+    @JsonRequest("nginx/ingressMigrationReport")
+    fun ingressMigrationReport(): CompletableFuture<String>
+}
+
 private class NginxLspClientDescriptor(
     project: Project,
     private val node: File,
@@ -111,6 +121,8 @@ private class NginxLspClientDescriptor(
 
     override fun createCommandLine(): GeneralCommandLine =
         GeneralCommandLine(node.path, serverScript.toString(), "--stdio")
+
+    override val lsp4jServerClass: Class<out LanguageServer> = NginxLanguageServer::class.java
 
     override fun getLanguageId(file: VirtualFile): String = if (NginxFiles.isIngressNginxYaml(file)) "yaml" else "nginx"
 
