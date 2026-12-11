@@ -1,0 +1,32 @@
+name: Bundled server drift
+
+# Fails when Open VSX has a newer gmm-nginx-vscode release than the language server this
+# plugin bundles. Fix by bumping nginxServerVersion (README, "Bundled language server").
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare the pin with the latest VS Code extension
+        env:
+          EXTENSION: gmm-nginx-vscode
+          PROPERTY: nginxServerVersion
+        run: |
+          pinned=$(sed -nE "s/^${PROPERTY}=//p" gradle.properties)
+          latest=$(curl -fsSL --retry 3 "https://open-vsx.org/api/gmm/${EXTENSION}" | jq -r .version)
+          echo "Bundled ${EXTENSION} ${pinned}, latest ${latest}"
+          [[ "$pinned" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [ "$(printf '%s\n%s\n' "$pinned" "$latest" | sort -V | tail -1)" != "$pinned" ]; then
+            echo "::error::${EXTENSION} ${latest} is newer than the bundled ${pinned}. Bump ${PROPERTY} in gradle.properties (README, \"Bundled language server\")."
+            exit 1
+          fi

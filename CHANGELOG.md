@@ -2,6 +2,11 @@
 
 All notable changes to NGINX Config (GMM) for JetBrains IDEs are documented here.
 
+## 0.2.3 - 2026-12-11
+
+- Bundle NGINX Config language server 0.8.2.
+- Fail a weekly CI check when Open VSX has a newer `gmm-nginx-vscode` than the bundled server.
+
 ## 0.2.2 - 2026-12-09
 
 - Add seven tested examples for validation, TLS/security lint, certificate checks, proxy conversions, ingress-nginx migration and Gateway API validation.
