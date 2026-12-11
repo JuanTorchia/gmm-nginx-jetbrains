@@ -11,7 +11,7 @@ internal object NginxDetection {
     private val EXACT_NAMES = setOf(
         "nginx.conf", "fastcgi_params", "fastcgi.conf", "scgi_params", "uwsgi_params", "proxy_params",
     )
-    private val NAME_PATTERN = Regex("""nginx.*\.conf|.+\.nginx\.conf|.+\.(nginx|nginxconf)""", RegexOption.IGNORE_CASE)
+    private val NAME_PATTERN = Regex("""nginx.*\.conf(?:\.j2)?|.+\.nginx(?:\.conf)?\.j2|.+\.nginx\.conf|.+\.(nginx|nginxconf)""", RegexOption.IGNORE_CASE)
     private val SITES_DIRS = setOf("sites-available", "sites-enabled")
 
     // Apache (`<VirtualHost>`, `<Directory>`) also lives in sites-available/ and conf.d/.
@@ -35,12 +35,12 @@ internal object NginxDetection {
 
     /**
      * Places nginx configs usually live, which other software shares: files in `sites-available` and `sites-enabled`,
-     * `.conf` files in `conf.d`, `*.conf.template` (official Docker image) and `.conf`/`.template` files under an `nginx/`
+     * `.conf` files in `conf.d`, `*.conf.template` (official Docker image), `*.conf.j2` (Ansible) and `.conf`/`.template` files under an `nginx/`
      * folder. [ancestors] are directory names, nearest first. The content still has to look like nginx.
      */
     fun isLocationCandidate(name: String, ancestors: List<String>): Boolean {
         val parent = ancestors.firstOrNull()
-        return name.endsWith(".conf.template") ||
+        return name.endsWith(".conf.template") || name.endsWith(".conf.j2") ||
             parent in SITES_DIRS ||
             (parent == "conf.d" && name.endsWith(".conf")) ||
             ("nginx" in ancestors.take(ANCESTOR_LIMIT) && (name.endsWith(".conf") || name.endsWith(".template")))

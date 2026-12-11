@@ -2,6 +2,13 @@
 
 All notable changes to NGINX Config (GMM) for JetBrains IDEs are documented here.
 
+## 0.2.4 - 2026-12-11
+
+- Bundle NGINX Config language server 0.8.3: Ansible/Jinja templates (`*.conf.j2`, `nginx.conf.j2`, `*.nginx.j2`)
+  without false diagnostics, a clear error and quick fix for regular expressions with unquoted `{n,m}` quantifiers,
+  and the njs 1.0.3 directive catalog (`js_fetch_conf_command`, new `js_fetch_protocols` default).
+- Recognize `nginx*.conf.j2` and `*.nginx.j2` by name, and `*.conf.j2` templates whose content looks like nginx.
+
 ## 0.2.3 - 2026-12-11
 
 - Bundle NGINX Config language server 0.8.2.

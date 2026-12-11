@@ -40,6 +40,8 @@ class NginxFilesTest : BasePlatformTestCase() {
         assertTrue(NginxFiles.isNginxConfig(localFile("sites-available/example.com", "server {\n    listen 80;\n}\n")))
         assertTrue(NginxFiles.isNginxConfig(localFile("conf.d/app.conf", "upstream app {\n    server 127.0.0.1:3000;\n}\n")))
         assertTrue(NginxFiles.isNginxConfig(localFile("templates/default.conf.template", "server {\n    listen \${PORT};\n    root /srv;\n}\n")))
+        assertTrue(NginxFiles.isNginxConfig(localFile("roles/web/templates/vhost.conf.j2", "{% if tls %}\nserver {\n    listen {{ port }};\n}\n{% endif %}\n")))
+        assertFalse(NginxFiles.isNginxConfig(localFile("roles/cache/templates/redis.conf.j2", "port {{ redis_port }}\nmaxmemory 256mb\n")))
     }
 
     fun `test recognizes generic conf files by content`() {
