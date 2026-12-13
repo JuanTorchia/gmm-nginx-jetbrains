@@ -2,6 +2,13 @@
 
 All notable changes to NGINX Config (GMM) for JetBrains IDEs are documented here.
 
+## 0.4.1 - 2026-12-13
+
+- Keep the Lua highlighting of a `*_by_lua_block` until its own closing brace: the `}` that ends a multi-line Lua
+  table no longer closes the block, so the rest of the Lua code and the nginx directives after it are highlighted
+  correctly. One-line blocks such as `content_by_lua_block { ngx.say("hi") }` now close too.
+- Bundle NGINX Config language server and grammar 0.10.1.
+
 ## 0.4.0 - 2026-12-13
 
 - Add *Help | NGINX Config (GMM): Star on GitHub / Report Issue*, which opens the repository, the issue form or
