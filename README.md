@@ -2,6 +2,7 @@
 
 [![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/37051?label=JetBrains%20Marketplace&logo=jetbrains)](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/37051?label=Downloads)](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-)
+[![Star on GitHub](https://img.shields.io/github/stars/JuanTorchia/gmm-nginx-jetbrains?style=social&label=Star%20on%20GitHub)](https://github.com/JuanTorchia/gmm-nginx-jetbrains)
 [![Build](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/build.yml/badge.svg)](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -12,8 +13,11 @@ Catch the mistakes `nginx -t` would refuse (a directive in the wrong block, the 
 The plugin runs the same language server as the
 [NGINX Config extension for VS Code](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-nginx-vscode)
 (also on [Open VSX](https://open-vsx.org/extension/gmm/gmm-nginx-vscode)), so the rules are identical in both
-editors. Security lint, TLS lint, formatting, `nginx -t` and documentation, which other nginx plugins sell, are
-free here; see [docs/competitive.md](docs/competitive.md).
+editors. Security lint, TLS lint, formatting, `nginx -t` and documentation, which Nginx Configuration Pro sells,
+are free here; see [How it compares](#why-this-plugin--how-it-compares).
+
+Open source on GitHub. If it helps you, a [star](https://github.com/JuanTorchia/gmm-nginx-jetbrains) helps others
+find it. *Help | NGINX Config (GMM): Star on GitHub / Report Issue* gets you there from the IDE.
 
 Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part of
 [GMM Software Solutions](https://gmmhub.net/). Product page: [gmmhub.net/products/nginx-jetbrains](https://gmmhub.net/products/nginx-jetbrains).
@@ -80,6 +84,31 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 ![Docker template detected as nginx](screenshots/02-docker-template.png)
 
 `demo/` reproduces these screenshots in `./gradlew runIde`.
+
+## Why this plugin / How it compares
+
+One plugin for editing, linting and testing nginx configs, free and MIT-licensed, with the same rules as the
+VS Code extension. The trade-off: it needs Node.js and a 2026.1.4+ IDE, and it is much newer and less installed
+than the established plugins below, several of which are actively maintained and may suit you better.
+
+Every nginx plugin on JetBrains Marketplace, as of December 2026. Features are summarized from each plugin's
+Marketplace page; releases and downloads are from the Marketplace API, licenses from the source repositories.
+
+| Plugin | Price | Source | Latest release | Downloads | Focus |
+|---|---|---|---|---|---|
+| **NGINX Config (GMM)** (this plugin) | Free | [GitHub](https://github.com/JuanTorchia/gmm-nginx-jetbrains), MIT | 0.4.0 | under 100 | Validation against 841 directives, security and TLS lint, CVE advisor, formatter, `nginx -t` locally or in Docker, Caddy/Traefik conversion, ingress-nginx and Gateway API. Needs Node.js |
+| [Nginx Configuration](https://plugins.jetbrains.com/plugin/15461-nginx-configuration) (meanmail) | Free | [GitHub](https://github.com/meanmail-dev/nginx-intellij-plugin), meanmail.dev plugin license | 2026.5.0, 2026-12-02; actively maintained | 2.9M | Highlighting, context-filtered completion, unknown-directive and structure validation, include navigation, structure view, folding, Lua blocks |
+| [Nginx Configuration Pro](https://plugins.jetbrains.com/plugin/18280-nginx-configuration-pro) (meanmail) | Paid | Closed | 202627.0, 2026-11-26; actively maintained | 275K | Security analyzer with checks compared against Gixy-Next, CVE advisor, ReDoS detection and one-click fixes, on top of the free plugin |
+| [nginx Support](https://plugins.jetbrains.com/plugin/4415-nginx-support) | Free | [GitHub](https://github.com/ishchenko/idea-nginx), WTFPL | 0.1.9, 2019-10-27 | 277K | Highlighting, completion, inspections; run, reload and stop nginx from the IDE |
+| [nginx-support](https://plugins.jetbrains.com/plugin/26536-nginx-support) | Free | [GitHub](https://github.com/wangtaicheng/idea-nginx), WTFPL | 3.0.0, 2026-09-16 | 28K | Continuation of nginx Support for current IDEs |
+| [Nginx Configuration Formatter](https://plugins.jetbrains.com/plugin/30013-nginx-configuration-formatter) | Free | [GitHub](https://github.com/AyakuraYuki/nginx-configuration-formatter), Apache-2.0 | 1.2.0, 2026-03-04 | 11K | Reformatting (nginxbeautifier), highlighting, folding |
+| [Nginx Lens](https://plugins.jetbrains.com/plugin/31537-nginx-lens) | Free | [GitHub](https://github.com/crlny/nginx-lens), Apache-2.0 | 0.8.1, 2026-05-06 | 5.9K | Inspections, completion, hover docs, formatting, snippets, `nginx -t`; English and Chinese UI |
+| [NGINX Configuration Language](https://plugins.jetbrains.com/plugin/31042-nginx-configuration-language) | Free | [GitHub](https://github.com/l2dy/intellij-nginx-plugin), MIT | 2026.1.12, 2026-04-20 | 3.8K | Open source fork of nginx-intellij-plugin: completion, quick documentation for directives and variables, Smart Enter, conservative formatter |
+| [Gixy](https://plugins.jetbrains.com/plugin/30510-gixy) (GetPageSpeed) | Free | [GitHub](https://github.com/GetPageSpeed/gixy-jetbrains), Apache-2.0 | 0.1.0, 2026-03-06 | 2.7K | gixy security analysis, 30+ checks with quick fixes; bundles the gixy binary |
+| [Nginx Companion](https://plugins.jetbrains.com/plugin/33097-nginx-companion) | Free | [GitHub](https://github.com/GapHunterLabs/nginx-companion), Apache-2.0 | 0.1.4, 2026-09-25 | 130 | Highlighting and completion from the nginx.org catalog; detects files by content |
+| [Ingress-NGINX Retirement Lint](https://plugins.jetbrains.com/plugin/34622-ingress-nginx-retirement-lint) (readystack) | Free per file; project sweep and report paid | [GitHub](https://github.com/jmshinhwa/readystack-themes/tree/main/ingress-nginx-retirement-lint/jetbrains) | 1.0.0, 2026-09-28 | 36 | Gateway API replacements for retired ingress-nginx annotations, 30 rules, offline |
+
+A feature-by-feature comparison with Nginx Configuration Pro is in [docs/competitive.md](docs/competitive.md).
 
 ## Try each feature
 
