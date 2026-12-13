@@ -29,6 +29,7 @@ import com.intellij.platform.lsp.api.customization.LspDiagnosticsCustomizer
 import com.intellij.platform.lsp.api.customization.LspDiagnosticsSupport
 import com.intellij.platform.lsp.api.customization.LspFormattingCustomizer
 import com.intellij.platform.lsp.api.customization.LspFormattingSupport
+import net.gmmhub.nginx.rating.RatingPrompt
 import org.eclipse.lsp4j.CodeLens
 import org.eclipse.lsp4j.Command
 import org.eclipse.lsp4j.ConfigurationItem
@@ -154,7 +155,10 @@ private class NginxLspClientDescriptor(
                 diagnostic: Diagnostic,
                 textRange: TextRange,
                 quickFixes: List<IntentionAction>,
-            ) = super.createAnnotation(holder, diagnostic, textRange, quickFixes + NginxQuickFixes.forDiagnostic(diagnostic, getMessage(diagnostic)))
+            ) {
+                super.createAnnotation(holder, diagnostic, textRange, quickFixes + NginxQuickFixes.forDiagnostic(diagnostic, getMessage(diagnostic)))
+                RatingPrompt.getInstance().onSuccessfulUse(project)
+            }
         }
 
         // The server only sends "Open in CertView" lenses when CertView is installed (see getWorkspaceConfiguration).

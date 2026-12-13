@@ -15,6 +15,7 @@ import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.search.FilenameIndex
 import com.intellij.psi.search.GlobalSearchScope
+import net.gmmhub.nginx.rating.RatingPrompt
 import java.io.File
 import java.nio.file.Path
 
@@ -123,6 +124,7 @@ internal object NginxConfigTest {
                     })
                 }
                 notification.notify(project)
+                if (passed) RatingPrompt.getInstance().onSuccessfulUse(project)
             }
         }.queue()
     }

@@ -2,8 +2,14 @@
 
 All notable changes to NGINX Config (GMM) for JetBrains IDEs are documented here.
 
-## Unreleased
+## 0.4.0 - 2026-12-13
 
+- Add *Help | NGINX Config (GMM): Star on GitHub / Report Issue*, which opens the repository, the issue form or
+  GitHub Discussions in the browser.
+- Add an occasional request to rate the plugin or star it on GitHub: only after five days with a validated file, a
+  passing `nginx -t`, a conversion or a migration report, at least two weeks after the first, never in the first
+  session, at most twice, with *Later* (30 days) and *Don't ask again*. No telemetry and no network requests.
+- Point the vendor link to the GitHub repository and add a "How it compares" section to the README.
 - Run the Plugin Verifier against IntelliJ IDEA 2026.3.1 (263.8311.190) instead of the 263.8311.30 preview.
 
 ## 0.3.0 - 2026-12-11

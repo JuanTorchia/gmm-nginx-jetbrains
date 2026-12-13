@@ -15,6 +15,7 @@ import com.intellij.platform.lsp.api.LspClientManager
 import com.intellij.platform.lsp.api.LspServerState
 import com.intellij.testFramework.LightVirtualFile
 import org.eclipse.lsp4j.ExecuteCommandParams
+import net.gmmhub.nginx.rating.RatingPrompt
 import javax.swing.SwingConstants
 
 abstract class NginxProjectAction : DumbAwareAction() {
@@ -90,6 +91,7 @@ abstract class NginxConvertAction(
                     val manager = FileEditorManagerEx.getInstanceEx(project)
                     manager.currentWindow?.let { manager.createSplitter(SwingConstants.VERTICAL, it) }
                     manager.openFile(virtualFile, true, true)
+                    RatingPrompt.getInstance().onSuccessfulUse(project)
                 }
             } catch (error: Exception) {
                 ApplicationManager.getApplication().invokeLater {
@@ -119,6 +121,7 @@ class NginxIngressMigrationReportAction : NginxProjectAction() {
                     ?: throw IllegalStateException("The language server did not answer.")
                 ApplicationManager.getApplication().invokeLater {
                     FileEditorManagerEx.getInstanceEx(project).openFile(LightVirtualFile(REPORT_NAME, report), true, true)
+                    RatingPrompt.getInstance().onSuccessfulUse(project)
                 }
             } catch (error: Exception) {
                 ApplicationManager.getApplication().invokeLater {

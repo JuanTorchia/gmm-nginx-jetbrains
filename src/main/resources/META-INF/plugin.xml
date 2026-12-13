@@ -1,13 +1,15 @@
 <idea-plugin url="https://github.com/JuanTorchia/gmm-nginx-jetbrains">
     <id>net.gmmhub.nginx</id>
     <name>NGINX Config (GMM)</name>
-    <vendor email="me@juanchi.dev" url="https://gmmhub.net/">GMM Software Solutions</vendor>
+    <vendor email="me@juanchi.dev" url="https://github.com/JuanTorchia/gmm-nginx-jetbrains">GMM Software Solutions</vendor>
     <category>Network</category>
 
     <description><![CDATA[
     nginx configuration support that actually lints, free. Catch the mistakes <code>nginx -t</code> would refuse
     (a directive in the wrong block, the wrong number of arguments, <code>proxy_pass</code> without a scheme,
     an unclosed <code>{</code>) while you type, with the official nginx.org documentation one hover away.
+    <br/><br/>
+    <a href="https://github.com/JuanTorchia/gmm-nginx-jetbrains">Open source on GitHub</a>. If it helps you, a star helps others find it.
     <br/><br/>
     Features:
     <ul>
@@ -97,6 +99,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.4.0</b>
+    <ul>
+      <li><i>Help | NGINX Config (GMM): Star on GitHub / Report Issue</i> opens the repository, the issue form or
+          GitHub Discussions in the browser.</li>
+      <li>An occasional request to rate the plugin or star it on GitHub, shown only after several days with a validated
+          file, a passing <code>nginx -t</code>, a conversion or a migration report, never in the first session, at most twice,
+          with <i>Later</i> and <i>Don't ask again</i>. No telemetry and no network requests: links open only when clicked.</li>
+    </ul>
     <b>0.3.0</b>
     <ul>
       <li><i>Tools | NGINX | ingress-nginx Migration Report</i>, as in the VS Code extension: a Markdown report of
@@ -195,6 +205,11 @@
         <action id="net.gmmhub.nginx.ConvertToTraefikPopup" class="net.gmmhub.nginx.NginxConvertToTraefikAction"
                 text="Convert to Traefik Dynamic Config (YAML)" description="Convert this nginx server to Traefik dynamic YAML">
             <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+        <action id="net.gmmhub.nginx.StarOrReport" class="net.gmmhub.nginx.NginxStarOrReportAction"
+                text="NGINX Config (GMM): Star on GitHub / Report Issue"
+                description="Star the plugin's repository, report an issue or ask a question on GitHub">
+            <add-to-group group-id="HelpMenu" anchor="last"/>
         </action>
     </actions>
 </idea-plugin>
