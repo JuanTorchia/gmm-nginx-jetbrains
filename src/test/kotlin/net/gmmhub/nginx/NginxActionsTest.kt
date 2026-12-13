@@ -12,6 +12,7 @@ class NginxActionsTest : BasePlatformTestCase() {
         assertInstanceOf(actions.getAction("net.gmmhub.nginx.ConvertToTraefik"), NginxConvertToTraefikAction::class.java)
         assertInstanceOf(actions.getAction("net.gmmhub.nginx.RestartServer"), NginxRestartServerAction::class.java)
         assertInstanceOf(actions.getAction("net.gmmhub.nginx.IngressMigrationReport"), NginxIngressMigrationReportAction::class.java)
+        assertInstanceOf(actions.getAction("net.gmmhub.nginx.StarOrReport"), NginxStarOrReportAction::class.java)
     }
 
     fun `test the migration report uses the request of the bundled server`() {
