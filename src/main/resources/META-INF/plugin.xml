@@ -99,6 +99,12 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.4.1</b>
+    <ul>
+      <li>The closing brace of a multi-line Lua table no longer ends the highlighting of a <code>*_by_lua_block</code>;
+          one-line Lua blocks close at their own brace.</li>
+      <li>Bundles NGINX Config language server 0.10.1.</li>
+    </ul>
     <b>0.4.0</b>
     <ul>
       <li><i>Help | NGINX Config (GMM): Star on GitHub / Report Issue</i> opens the repository, the issue form or
