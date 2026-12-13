@@ -2,6 +2,10 @@
 
 All notable changes to NGINX Config (GMM) for JetBrains IDEs are documented here.
 
+## Unreleased
+
+- Run the Plugin Verifier against IntelliJ IDEA 2026.3.1 (263.8311.190) instead of the 263.8311.30 preview.
+
 ## 0.3.0 - 2026-12-11
 
 - Add *Tools | NGINX | ingress-nginx Migration Report*, as in the VS Code extension: a Markdown report of the
