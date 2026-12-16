@@ -2,6 +2,12 @@
 
 All notable changes to NGINX Config (GMM) for JetBrains IDEs are documented here.
 
+## 0.4.2 - 2026-12-16
+
+- Recognize Kubernetes Gateway API YAML manifests when `apiVersion` or `kind` has an inline YAML comment or quoted
+  value, and recognize `---` / `...` document boundaries with comments so separate documents do not mix discriminators.
+- Bundle NGINX Config language server 0.10.2.
+
 ## 0.4.1 - 2026-12-13
 
 - Keep the Lua highlighting of a `*_by_lua_block` until its own closing brace: the `}` that ends a multi-line Lua

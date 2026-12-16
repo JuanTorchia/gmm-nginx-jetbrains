@@ -84,12 +84,33 @@ class NginxFilesTest : BasePlatformTestCase() {
     }
 
     fun `test routes Gateway API yaml to the language server`() {
-        val route = localFile(
-            "deploy/route.yaml",
-            "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: api\n",
+        val variants = listOf(
+            "apiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\n",
+            "apiVersion: gateway.networking.k8s.io/v1 # stable API\nkind: Gateway\n",
+            "apiVersion: gateway.networking.k8s.io/v1\nkind: Gateway # edge entry point\n",
+            "apiVersion: gateway.networking.k8s.io/v1 # stable API\nkind: Gateway # edge entry point\n",
+            "apiVersion: \"gateway.networking.k8s.io/v1\" # stable API\nkind: 'Gateway' # edge entry point\n",
         )
-        assertTrue(NginxFiles.isIngressNginxYaml(route))
-        assertTrue(NginxFiles.isLanguageServerFile(route))
+        variants.forEachIndexed { index, text ->
+            val gateway = localFile("deploy/gateway-$index.yaml", text)
+            assertTrue(NginxFiles.isIngressNginxYaml(gateway))
+            assertTrue(NginxFiles.isLanguageServerFile(gateway))
+        }
+        val separated = localFile(
+            "deploy/separated.yaml",
+            "apiVersion: v1\nkind: Service\n---\t# next document\napiVersion: gateway.networking.k8s.io/v1 # stable API\nkind: Gateway # edge entry point\n",
+        )
+        assertTrue(NginxFiles.isIngressNginxYaml(separated))
+        listOf(
+            "# apiVersion: gateway.networking.k8s.io/v1\n# kind: Gateway\n",
+            "apiVersion: example.io/v1 # gateway.networking.k8s.io/v1\nkind: Gateway\n",
+            "apiVersion: gateway.networking.k8s.io/v1#not-a-comment\nkind: Gateway\n",
+            "apiVersion:gateway.networking.k8s.io/v1\nkind:Gateway\n",
+            "apiVersion: \"gateway.networking.k8s.io/v1 # not a comment\"\nkind: Gateway\n",
+            "apiVersion: gateway.networking.k8s.io/v1\n---\t# next document\nkind: Gateway\n",
+        ).forEachIndexed { index, text ->
+            assertFalse(NginxFiles.isIngressNginxYaml(localFile("deploy/not-gateway-$index.yaml", text)))
+        }
     }
 
     fun `test leaves non ingress yaml and embedded manifests alone`() {
