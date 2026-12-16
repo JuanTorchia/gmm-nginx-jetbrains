@@ -77,13 +77,18 @@ internal object NginxIngressYaml {
         RegexOption.IGNORE_CASE,
     )
     private val VALUES_INGRESS = Regex("""^\s*ingress\s*:""")
-    private val GATEWAY_API = Regex("""^\s*apiVersion\s*:\s*["']?gateway\.networking\.k8s\.io/(?:v1|v1beta1)["']?\s*$""")
-    private val GATEWAY_KIND = Regex("""^\s*kind\s*:\s*["']?(?:GatewayClass|Gateway|HTTPRoute|GRPCRoute|TLSRoute|ReferenceGrant|BackendTLSPolicy)["']?\s*$""")
+    private val GATEWAY_API = Regex(
+        """^[ \t]*apiVersion[ \t]*:[ \t]+(?:"gateway\.networking\.k8s\.io/(?:v1|v1beta1)"|'gateway\.networking\.k8s\.io/(?:v1|v1beta1)'|gateway\.networking\.k8s\.io/(?:v1|v1beta1))(?:[ \t]+#.*)?[ \t]*$""",
+    )
+    private val GATEWAY_KIND = Regex(
+        """^[ \t]*kind[ \t]*:[ \t]+(?:"(?:GatewayClass|Gateway|HTTPRoute|GRPCRoute|TLSRoute|ReferenceGrant|BackendTLSPolicy)"|'(?:GatewayClass|Gateway|HTTPRoute|GRPCRoute|TLSRoute|ReferenceGrant|BackendTLSPolicy)'|(?:GatewayClass|Gateway|HTTPRoute|GRPCRoute|TLSRoute|ReferenceGrant|BackendTLSPolicy))(?:[ \t]+#.*)?[ \t]*$""",
+    )
+    private val YAML_DOCUMENT_BOUNDARY = Regex("""^(?:---|\.\.\.)(?:[ \t]+#.*)?[ \t]*$""")
     private val YAML_KEY = Regex("""^\s*[A-Za-z][A-Za-z0-9./-]*\s*:""")
 
     fun looksRelevant(fileName: String, text: CharSequence): Boolean {
         val documents = text.lineSequence().fold(mutableListOf(mutableListOf<String>())) { result, line ->
-            if (line == "---" || line.startsWith("--- #")) result.add(mutableListOf())
+            if (YAML_DOCUMENT_BOUNDARY.matches(line)) result.add(mutableListOf())
             else result.last().add(line)
             result
         }
