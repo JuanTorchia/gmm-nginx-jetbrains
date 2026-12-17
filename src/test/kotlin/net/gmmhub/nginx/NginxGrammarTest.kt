@@ -51,4 +51,62 @@ class NginxGrammarTest : BasePlatformTestCase() {
         assertEquals(listOf(text.lastIndexOf('}')), tokens.blockEnds())
         assertEquals("source.nginx entity.name.function.directive.nginx", tokens.first { it.text == "listen" }.scope)
     }
+
+    fun `test set_by_lua_block with variable highlights embedded Lua and closes cleanly`() {
+        val text = """
+            location / {
+                set_by_lua_block ${'$'}res {
+                    return ngx.var.arg_a
+                }
+                return 200 ${'$'}res;
+            }
+        """.trimIndent() + "\n"
+        val tokens = tokenize(text)
+        assertEquals(listOf(text.indexOf("}\n    return 200")), tokens.blockEnds())
+        assertEquals("source.nginx keyword.control.block.nginx", tokens.first { it.text == "set_by_lua_block" }.scope)
+        assertEquals("source.nginx variable.other.nginx", tokens.first { it.text == "\$res" }.scope)
+        assertTrue(tokens.first { it.text.contains("ngx") }.scope.contains("source.lua"))
+        assertEquals("source.nginx entity.name.function.directive.nginx", tokens.last { it.text == "return" }.scope)
+    }
+
+    fun `test Allman-style lua block with braced variable keeps Lua highlighting across nested tables`() {
+        val text = """
+            set_by_lua_block ${'$'}{res}
+            {
+                local t = {
+                    a = 1,
+                }
+                return t.a
+            }
+            listen 80;
+        """.trimIndent() + "\n"
+        val tokens = tokenize(text)
+        assertEquals(listOf(text.indexOf("}\nlisten 80;")), tokens.blockEnds())
+        assertEquals("source.nginx keyword.control.block.nginx", tokens.first { it.text == "set_by_lua_block" }.scope)
+        assertEquals("source.nginx variable.other.nginx", tokens.first { it.text == "\${res}" }.scope)
+        assertTrue(tokens.first { it.text == "return" }.scope.contains("source.lua"))
+        assertEquals("source.nginx entity.name.function.directive.nginx", tokens.first { it.text == "listen" }.scope)
+    }
+
+    fun `test escaped quotes and leveled long brackets stay inside embedded Lua`() {
+        val text = """
+            content_by_lua_block {
+                local a = 'it\'s }'
+                local b = "\"}\""
+                local c = [==[
+                    } {
+                ]==]
+                --[=[
+                    }
+                ]=]
+                local t = { a = { 1, 2 }, fn = function() return { ok = true } end }
+                ngx.say(#a, b, c, t.fn().ok)
+            }
+            proxy_pass http://app;
+        """.trimIndent() + "\n"
+        val tokens = tokenize(text)
+        assertEquals(listOf(text.indexOf("}\nproxy_pass")), tokens.blockEnds())
+        assertTrue(tokens.first { it.text.contains("ngx") }.scope.contains("source.lua"))
+        assertEquals("source.nginx entity.name.function.directive.nginx", tokens.first { it.text == "proxy_pass" }.scope)
+    }
 }

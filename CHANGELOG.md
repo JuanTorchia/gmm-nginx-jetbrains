@@ -2,6 +2,16 @@
 
 All notable changes to NGINX Config (GMM) for JetBrains IDEs are documented here.
 
+## 0.4.3 - 2026-12-17
+
+- Harden OpenResty `*_by_lua_block` support across `ngx_http_lua_module` and `ngx_stream_lua_module`: context, block
+  and argument validation, hover documentation and completion, variable definitions for `set_by_lua_block` /
+  `set_by_lua` / `set_by_lua_file`, CRLF/`\z`/long-bracket Lua scanning, formatter preservation, and suppressed nginx
+  signature help inside embedded Lua blocks.
+- Highlight `set_by_lua_block $var { ... }` (and `${var}`) and Allman-style `*_by_lua_block` blocks with `{` on the
+  next line using the embedded Lua grammar.
+- Bundle NGINX Config language server and grammar 0.10.3.
+
 ## 0.4.2 - 2026-12-16
 
 - Recognize Kubernetes Gateway API YAML manifests when `apiVersion` or `kind` has an inline YAML comment or quoted

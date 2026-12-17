@@ -99,6 +99,15 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.4.3</b>
+    <ul>
+      <li>Hardens OpenResty <code>*_by_lua_block</code> parsing, validation, formatting, hover and completion across
+          <code>ngx_http_lua_module</code> and <code>ngx_stream_lua_module</code>, including variable tracking for
+          <code>set_by_lua_block</code> / <code>set_by_lua</code> / <code>set_by_lua_file</code>.</li>
+      <li>Highlights <code>set_by_lua_block $var { ... }</code> (and <code>${var}</code>) as well as Allman-style
+          <code>*_by_lua_block</code> blocks with <code>{</code> on the next line using the embedded Lua grammar.</li>
+      <li>Bundles NGINX Config language server and grammar 0.10.3.</li>
+    </ul>
     <b>0.4.2</b>
     <ul>
       <li>Recognizes Kubernetes Gateway API YAML manifests when <code>apiVersion</code> or <code>kind</code> has an
