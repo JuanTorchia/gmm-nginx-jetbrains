@@ -2,6 +2,13 @@
 
 All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are documented here.
 
+## 0.4.5 - 2026-12-18
+
+- Report CVE-2026-141132 only when `underscores_in_headers on` is combined with `fastcgi_pass`, `scgi_pass` or
+  `uwsgi_pass`, and CVE-2026-141133 only on a `root` or `alias` whose path contains variables, instead of listing
+  both as affecting every config.
+- Bundle NGINX Config language server and grammar 0.10.5.
+
 ## 0.4.4 - 2026-12-17
 
 - Rename the JetBrains Marketplace listing from NGINX Config (GMM) to NGINX Configuration Linter (GMM) and rewrite
