@@ -1,13 +1,14 @@
 <idea-plugin url="https://github.com/JuanTorchia/gmm-nginx-jetbrains">
     <id>net.gmmhub.nginx</id>
-    <name>NGINX Config (GMM)</name>
+    <name>NGINX Configuration Linter (GMM)</name>
     <vendor email="me@juanchi.dev" url="https://github.com/JuanTorchia/gmm-nginx-jetbrains">GMM Software Solutions</vendor>
     <category>Network</category>
 
     <description><![CDATA[
-    nginx configuration support that actually lints, free. Catch the mistakes <code>nginx -t</code> would refuse
-    (a directive in the wrong block, the wrong number of arguments, <code>proxy_pass</code> without a scheme,
-    an unclosed <code>{</code>) while you type, with the official nginx.org documentation one hover away.
+    NGINX configuration linter and language support for <code>nginx.conf</code>, <code>sites-available</code> and
+    <code>conf.d</code> files. It catches the mistakes <code>nginx -t</code> would refuse (a directive in the wrong
+    block, the wrong number of arguments, <code>proxy_pass</code> without a scheme, an unclosed <code>{</code>) while
+    you type, with the official nginx.org documentation one hover away.
     <br/><br/>
     <a href="https://github.com/JuanTorchia/gmm-nginx-jetbrains">Open source on GitHub</a>. If it helps you, a star helps others find it.
     <br/><br/>
@@ -99,6 +100,11 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.4.4</b>
+    <ul>
+      <li>Renames the Marketplace listing to NGINX Configuration Linter (GMM) and rewrites the first line of the
+          description. No functional changes.</li>
+    </ul>
     <b>0.4.3</b>
     <ul>
       <li>Hardens OpenResty <code>*_by_lua_block</code> parsing, validation, formatting, hover and completion across

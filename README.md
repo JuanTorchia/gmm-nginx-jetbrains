@@ -1,4 +1,4 @@
-# NGINX Config (GMM) for JetBrains IDEs
+# NGINX Configuration Linter (GMM) for JetBrains IDEs
 
 [![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/37051?label=JetBrains%20Marketplace&logo=jetbrains)](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/37051?label=Downloads)](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-)
@@ -96,7 +96,7 @@ Marketplace page; releases and downloads are from the Marketplace API, licenses 
 
 | Plugin | Price | Source | Latest release | Downloads | Focus |
 |---|---|---|---|---|---|
-| **NGINX Config (GMM)** (this plugin) | Free | [GitHub](https://github.com/JuanTorchia/gmm-nginx-jetbrains), MIT | 0.4.0 | under 100 | Validation against 841 directives, security and TLS lint, CVE advisor, formatter, `nginx -t` locally or in Docker, Caddy/Traefik conversion, ingress-nginx and Gateway API. Needs Node.js |
+| **NGINX Configuration Linter (GMM)** (this plugin) | Free | [GitHub](https://github.com/JuanTorchia/gmm-nginx-jetbrains), MIT | 0.4.0 | under 100 | Validation against 841 directives, security and TLS lint, CVE advisor, formatter, `nginx -t` locally or in Docker, Caddy/Traefik conversion, ingress-nginx and Gateway API. Needs Node.js |
 | [Nginx Configuration](https://plugins.jetbrains.com/plugin/15461-nginx-configuration) (meanmail) | Free | [GitHub](https://github.com/meanmail-dev/nginx-intellij-plugin), meanmail.dev plugin license | 2026.5.0, 2026-12-02; actively maintained | 2.9M | Highlighting, context-filtered completion, unknown-directive and structure validation, include navigation, structure view, folding, Lua blocks |
 | [Nginx Configuration Pro](https://plugins.jetbrains.com/plugin/18280-nginx-configuration-pro) (meanmail) | Paid | Closed | 202627.0, 2026-11-26; actively maintained | 275K | Security analyzer with checks compared against Gixy-Next, CVE advisor, ReDoS detection and one-click fixes, on top of the free plugin |
 | [nginx Support](https://plugins.jetbrains.com/plugin/4415-nginx-support) | Free | [GitHub](https://github.com/ishchenko/idea-nginx), WTFPL | 0.1.9, 2019-10-27 | 277K | Highlighting, completion, inspections; run, reload and stop nginx from the IDE |
@@ -181,7 +181,7 @@ by hand, for example after installing Node.js.
 
 | Channel | Install or learn more |
 |---|---|
-| JetBrains Marketplace | [Install NGINX Config (GMM)](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-) from *Settings | Plugins | Marketplace*. |
+| JetBrains Marketplace | [Install NGINX Configuration Linter (GMM)](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-) from *Settings | Plugins | Marketplace*. |
 | GitHub release | [Download the signed ZIP](https://github.com/JuanTorchia/gmm-nginx-jetbrains/releases) and choose *Install Plugin from Disk*. |
 | GMM Hub | [Product page, setup guidance and support](https://gmmhub.net/products/nginx-jetbrains) |
 | VS Code | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-nginx-vscode) or [Open VSX](https://open-vsx.org/extension/gmm/gmm-nginx-vscode) |

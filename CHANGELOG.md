@@ -1,6 +1,11 @@
 # Changelog
 
-All notable changes to NGINX Config (GMM) for JetBrains IDEs are documented here.
+All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are documented here.
+
+## 0.4.4 - 2026-12-17
+
+- Rename the JetBrains Marketplace listing from NGINX Config (GMM) to NGINX Configuration Linter (GMM) and rewrite
+  the first line of the description. The plugin ID (`net.gmmhub.nginx`) and all features are unchanged.
 
 ## 0.4.3 - 2026-12-17
 
