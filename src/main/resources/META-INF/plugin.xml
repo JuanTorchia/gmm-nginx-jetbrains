@@ -100,6 +100,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.4.5</b>
+    <ul>
+      <li>Reports CVE-2026-141132 only when <code>underscores_in_headers on</code> is combined with
+          <code>fastcgi_pass</code>, <code>scgi_pass</code> or <code>uwsgi_pass</code>, and CVE-2026-141133 only on a
+          <code>root</code> or <code>alias</code> whose path contains variables, instead of listing both as affecting
+          every config.</li>
+      <li>Bundles NGINX Config language server and grammar 0.10.5.</li>
+    </ul>
     <b>0.4.4</b>
     <ul>
       <li>Renames the Marketplace listing to NGINX Configuration Linter (GMM) and rewrites the first line of the
