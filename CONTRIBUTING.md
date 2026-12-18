@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve NGINX Config (GMM).
+Thanks for helping improve NGINX Configuration Linter (GMM).
 
 Search [issues](https://github.com/JuanTorchia/gmm-nginx-jetbrains/issues) and [discussions](https://github.com/JuanTorchia/gmm-nginx-jetbrains/discussions) first. Use Discussions for setup/configuration questions. A bug report should include the plugin version, IDE/build, OS, Node.js and nginx versions, and the smallest sanitized configuration. Never attach private keys or production configuration; report vulnerabilities through [SECURITY.md](SECURITY.md).
 
