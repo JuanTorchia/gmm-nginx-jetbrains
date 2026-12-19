@@ -2,6 +2,12 @@
 
 All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are documented here.
 
+## 0.4.6 - 2026-12-19
+
+- Fold `# region` / `# endregion` comment markers. The language server now returns them as folding ranges next to
+  block and comment folds; markers nest, and unmatched or trailing markers are ignored.
+- Bundle NGINX Config language server and grammar 0.10.6.
+
 ## 0.4.5 - 2026-12-18
 
 - Report CVE-2026-141132 only when `underscores_in_headers on` is combined with `fastcgi_pass`, `scgi_pass` or

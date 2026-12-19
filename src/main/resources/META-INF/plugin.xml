@@ -100,6 +100,12 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.4.6</b>
+    <ul>
+      <li>Folds <code># region</code> / <code># endregion</code> comment markers next to block and comment folds;
+          markers nest, and unmatched or trailing markers are ignored.</li>
+      <li>Bundles NGINX Config language server and grammar 0.10.6.</li>
+    </ul>
     <b>0.4.5</b>
     <ul>
       <li>Reports CVE-2026-141132 only when <code>underscores_in_headers on</code> is combined with
