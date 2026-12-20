@@ -2,6 +2,16 @@
 
 All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are documented here.
 
+## 0.4.7 - 2026-12-20
+
+- The language server no longer exits when a config references a path the user cannot read (for example
+  `ssl_certificate_key /etc/ssl/private/ssl-cert-snakeoil.key` or a file under `/etc/letsencrypt/live` on the
+  server). Unreadable paths are treated as not found, so diagnostics keep coming for every open file.
+- Accept argument counts nginx accepts but nginx.org does not document: `stub_status on;`, `perl Minify::handler;`,
+  `perl_set $v 'sub { ... }';`, `geoip_country|city|org file utf8;` and `tunnel_bind address transparent;`. Accept
+  `proxy on;` inside `mail {}` (ngx_mail_proxy_module) instead of "Allowed in: mgmt".
+- Bundle NGINX Config language server and grammar 0.10.8.
+
 ## 0.4.6 - 2026-12-19
 
 - Fold `# region` / `# endregion` comment markers. The language server now returns them as folding ranges next to

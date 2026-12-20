@@ -100,6 +100,17 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.4.7</b>
+    <ul>
+      <li>The language server no longer exits when a config references a path the user cannot read, such as
+          <code>/etc/ssl/private</code> or <code>/etc/letsencrypt/live</code>; those paths count as not found and
+          diagnostics keep coming for every file.</li>
+      <li>Accepts <code>stub_status on;</code>, <code>perl Minify::handler;</code>,
+          <code>perl_set $v 'sub { ... }';</code>, <code>proxy on;</code> inside <code>mail {}</code>, the
+          <code>utf8</code> argument of <code>geoip_*</code> and <code>tunnel_bind ... transparent</code>, as nginx
+          does, instead of reporting argument-count or context errors.</li>
+      <li>Bundles NGINX Config language server and grammar 0.10.8.</li>
+    </ul>
     <b>0.4.6</b>
     <ul>
       <li>Folds <code># region</code> / <code># endregion</code> comment markers next to block and comment folds;
