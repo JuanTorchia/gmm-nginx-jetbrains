@@ -4,6 +4,8 @@
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/37051?label=Downloads)](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-)
 [![Star on GitHub](https://img.shields.io/github/stars/JuanTorchia/gmm-nginx-jetbrains?style=social&label=Star%20on%20GitHub)](https://github.com/JuanTorchia/gmm-nginx-jetbrains)
 [![Build](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/build.yml/badge.svg)](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/build.yml)
+[![CodeQL](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/codeql.yml/badge.svg)](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/codeql.yml)
+[![Bundled server drift](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/server-pin-check.yml/badge.svg)](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/server-pin-check.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 **nginx configuration support that actually lints, free, for IntelliJ IDEA, PyCharm and other JetBrains IDEs.**
@@ -21,6 +23,20 @@ find it. *Help | NGINX Config (GMM): Star on GitHub / Report Issue* gets you the
 
 Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part of
 [GMM Software Solutions](https://gmmhub.net/). Product page: [gmmhub.net/products/nginx-jetbrains](https://gmmhub.net/products/nginx-jetbrains).
+
+## Release quality and cadence
+
+Changes accumulate on `main` under [Next release](CHANGELOG.md#next-release). Merging a change does not publish it.
+Stable releases are limited to at most one per week, scheduled for Monday. Before publication, the candidate must
+have green [build and test](.github/workflows/build.yml), [Plugin Verifier](.github/workflows/build.yml),
+[security](.github/workflows/build.yml) and [CodeQL](.github/workflows/codeql.yml) evidence, plus a current green
+[Bundled server drift](.github/workflows/server-pin-check.yml) check. Only a CVE remediation or a critical crash fix
+may bypass the Monday schedule.
+
+The project does not have a JetBrains Marketplace EAP channel configured. If one is added, its availability and
+opt-in instructions will be announced publicly. See the [release policy](RELEASE_POLICY.md) for the full gate and
+reproducible commands, [GitHub Releases](https://github.com/JuanTorchia/gmm-nginx-jetbrains/releases) for published
+history, [CONTRIBUTING](CONTRIBUTING.md) for contributor checks, and [SECURITY](SECURITY.md) for private reporting.
 
 ## Features
 
@@ -182,7 +198,7 @@ by hand, for example after installing Node.js.
 | Channel | Install or learn more |
 |---|---|
 | JetBrains Marketplace | [Install NGINX Configuration Linter (GMM)](https://plugins.jetbrains.com/plugin/37051-nginx-config-gmm-) from *Settings | Plugins | Marketplace*. |
-| GitHub release | [Download the signed ZIP](https://github.com/JuanTorchia/gmm-nginx-jetbrains/releases) and choose *Install Plugin from Disk*. |
+| GitHub release | [Download the ZIP](https://github.com/JuanTorchia/gmm-nginx-jetbrains/releases) and choose *Install Plugin from Disk*. |
 | GMM Hub | [Product page, setup guidance and support](https://gmmhub.net/products/nginx-jetbrains) |
 | VS Code | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-nginx-vscode) or [Open VSX](https://open-vsx.org/extension/gmm/gmm-nginx-vscode) |
 
@@ -236,11 +252,9 @@ through the exact bundled LSP and enforces sub-second startup and 5,001-line dia
 
 ### Release
 
-1. Update `<change-notes>` in `src/main/resources/META-INF/plugin.xml`.
-2. Create a GitHub release with a `vX.Y.Z` tag. The `JetBrains Marketplace Release` workflow builds, verifies,
-   signs and publishes that version, then attaches the ZIP to the release. It runs in the
-   `jetbrains-marketplace` environment, which needs the `PUBLISH_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and
-   `PRIVATE_KEY_PASSWORD` secrets and Juan's approval. Version 0.1.0 was uploaded by hand to create the plugin page.
+Follow [RELEASE_POLICY.md](RELEASE_POLICY.md). Creating a GitHub release triggers the
+[JetBrains Marketplace Release](.github/workflows/jetbrains-marketplace-release.yml) workflow, so a pull request,
+merge, or changelog entry does not publish a plugin version.
 
 ## License
 
