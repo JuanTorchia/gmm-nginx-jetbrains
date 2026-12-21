@@ -100,6 +100,10 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>Next release</b>
+    <ul>
+      <li>Bundles the published NGINX Config language server and grammar 0.10.9.</li>
+    </ul>
     <b>0.4.7</b>
     <ul>
       <li>The language server no longer exits when a config references a path the user cannot read, such as

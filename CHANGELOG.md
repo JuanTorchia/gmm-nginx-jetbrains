@@ -2,6 +2,10 @@
 
 All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are documented here.
 
+## Unreleased
+
+- Bundle the published NGINX Config language server and grammar 0.10.9.
+
 ## 0.4.7 - 2026-12-20
 
 - The language server no longer exits when a config references a path the user cannot read (for example
