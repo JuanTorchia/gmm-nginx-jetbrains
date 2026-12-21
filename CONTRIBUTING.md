@@ -12,3 +12,6 @@ Requirements: JDK 21 and Node.js 24.
 ```
 
 Use `./gradlew runIde` for manual checks. Add focused tests, update the changelog, keep public documentation in English and use imperative Conventional Commit messages.
+
+Merging does not publish the plugin. Maintainers follow [RELEASE_POLICY.md](RELEASE_POLICY.md) when selecting and
+validating a release candidate.

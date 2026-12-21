@@ -2,9 +2,10 @@
 
 All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are documented here.
 
-## Unreleased
+## Next release
 
 - Bundle the published NGINX Config language server and grammar 0.10.9.
+- Document the Monday stable-release limit, release-candidate quality evidence and current EAP status.
 
 ## 0.4.7 - 2026-12-20
 
