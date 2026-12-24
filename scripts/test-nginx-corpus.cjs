@@ -105,12 +105,45 @@ async function main() {
   const largeMs = performance.now() - largeStartedAt;
   if (largeMs >= LARGE_FILE_BUDGET_MS) throw new Error(`5,001+ line diagnostics took ${largeMs.toFixed(0)} ms (budget ${LARGE_FILE_BUDGET_MS} ms)`);
 
+  const conversions = await checkAccessConversions(client);
+
   await client.request('shutdown', null);
   client.notify('exit');
   await client.close();
   const summary = [...diagnosticsByCode].sort((a, b) => a[0].localeCompare(b[0])).map(([code, count]) => `${code}=${count}`).join(', ');
-  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms.`);
+  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms; ${conversions}.`);
   if (process.env.CORPUS_VERBOSE === '1') console.log(diagnosticDetails.sort().join('\n'));
+}
+
+/** The last bundled server whose Caddy and Traefik conversions dropped access rules. */
+const LAST_OPEN_CONVERTER = '0.10.9';
+
+/** Convert locations nginx blocks and check that the bundled server keeps them blocked. */
+async function checkAccessConversions(client) {
+  const version = /^nginxServerVersion=(.+)$/m.exec(fs.readFileSync(path.join(ROOT, 'gradle.properties'), 'utf8'))[1].trim();
+  if (version.localeCompare(LAST_OPEN_CONVERTER, undefined, { numeric: true }) <= 0) {
+    return `access rule conversions not checked: server ${version} drops them`;
+  }
+  const proxy = 'proxy_pass http://127.0.0.1:9000;';
+  const servers = {
+    address: `location / { allow 10.0.0.0/8; deny all; ${proxy} }`,
+    subrequest: `auth_request /check; location / { ${proxy} }`,
+    condition: `if ($http_x_key != "s") { return 403; } location / { ${proxy} }`,
+    methods: `location / { limit_except GET { deny all; } ${proxy} }`,
+    internal: `location / { internal; ${proxy} }`,
+    server: `return 403; location / { ${proxy} }`,
+  };
+  for (const [name, body] of Object.entries(servers)) {
+    const uri = pathToFileURL(path.join(CORPUS, `access-${name}.conf`)).href;
+    const ready = client.waitForDiagnostics(uri, DIAGNOSTIC_TIMEOUT_MS);
+    client.notify('textDocument/didOpen', { textDocument: { uri, languageId: 'nginx', version: 1, text: `server {\n${body}\n}\n` } });
+    await ready;
+    for (const [command, denial] of [['nginx.convertServerToCaddy', /^ +respond (?:@\S+ )?40[34]$/m], ['nginx.convertServerToTraefik', /^ +- "nginx-deny"$/m]]) {
+      const { content } = await client.request('workspace/executeCommand', { command, arguments: [{ uri }] });
+      if (!denial.test(content)) throw new Error(`${command} opens the "${name}" access rule:\n${content}`);
+    }
+  }
+  return `${Object.keys(servers).length} access rules kept in conversions`;
 }
 
 class LspClient {
@@ -223,5 +256,6 @@ async function waitUntil(predicate, timeoutMs, timeoutMessage) {
 
 main().catch((error) => {
   console.error(error instanceof Error ? error.stack : error);
-  process.exitCode = 1;
+  // The language server is still running and would keep this process alive.
+  process.exit(1);
 });

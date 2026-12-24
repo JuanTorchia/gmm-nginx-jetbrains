@@ -4,6 +4,7 @@ All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are d
 
 ## Next release
 
+- Check that conversions to Caddy and Traefik keep access rules, starting with the first bundled server after 0.10.9.
 - Bundle the published NGINX Config language server and grammar 0.10.9.
 - Document the Monday stable-release limit, release-candidate quality evidence and current EAP status.
 
