@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="16" fill="#1a1a2e"/>
-  <rect x="14" y="18" width="100" height="80" rx="8" fill="none" stroke="#3ddc97" stroke-width="5"/>
-  <rect x="30" y="36" width="68" height="44" rx="6" fill="#0f3460" stroke="#3ddc97" stroke-width="4"/>
-  <rect x="40" y="48" width="36" height="6" rx="3" fill="#3ddc97"/>
-  <rect x="40" y="62" width="48" height="6" rx="3" fill="#3ddc97" opacity="0.55"/>
-  <circle cx="100" cy="98" r="18" fill="#1a1a2e" stroke="#3ddc97" stroke-width="5"/>
-  <path d="M91 98 l6 6 l12 -13" fill="none" stroke="#3ddc97" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 128 128" role="img"><title>NGINX for JetBrains</title><path d="M31 11h66l20 20v15h-7c-9 0-14 7-14 18s5 18 14 18h7v15l-20 20H31L11 97V82h7c9 0 14-7 14-18s-5-18-14-18h-7V31Z" fill="none" stroke="#7361E5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#7361E5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M48 39H38v50h10M80 39h10v50H80M55 51h18M55 64h18M55 77h18"/></g></svg>

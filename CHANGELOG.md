@@ -9,6 +9,7 @@ All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are d
 - Check that valid Gateway API wildcard hostnames get no errors and TLS listeners with only `tls.options` get a warning, starting with the first bundled server after 0.10.9.
 - Bundle the published NGINX Config language server and grammar 0.10.9.
 - Document the Monday stable-release limit, release-candidate quality evidence and current EAP status.
+- New plugin icon, part of the shared GMM icon set.
 
 ## 0.4.7 - 2026-12-20
 
