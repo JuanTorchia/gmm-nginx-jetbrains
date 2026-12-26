@@ -132,14 +132,14 @@ function isAtMost(version, limit) {
   return version.localeCompare(limit, undefined, { numeric: true }) <= 0;
 }
 
-/** Check that valid Gateway API listeners and routes get no diagnostics, and that mismatched ones still do. */
+/** Check that valid Gateway API listeners and routes get no errors, and that mismatched ones still do. */
 async function checkGatewayListeners(client) {
   const version = bundledServerVersion();
   if (isAtMost(version, LAST_STRICT_GATEWAY)) return `Gateway API listeners not checked: server ${version} rejects valid ones`;
   const cases = [
     { hostname: 'foo.test.example.com', tls: '{ certificateRefs: [{ name: edge }] }', expected: [] },
-    { hostname: '*.test.example.com', tls: '{ options: { example.com/certificate: edge } }', expected: [] },
-    { hostname: 'example.com', tls: '{ options: {} }', expected: ['gateway-hostname-not-covered', 'gateway-tls-certificate-required'] },
+    { hostname: '*.test.example.com', tls: '{ options: { example.com/certificate: edge } }', expected: ['2 gateway-tls-options-only'] },
+    { hostname: 'example.com', tls: '{ options: {} }', expected: ['1 gateway-hostname-not-covered', '1 gateway-tls-certificate-required'] },
   ];
   for (const [index, { hostname, tls, expected }] of cases.entries()) {
     const uri = pathToFileURL(path.join(CORPUS, `gateway-${index}.yaml`)).href;
@@ -160,7 +160,7 @@ spec:
 `;
     const ready = client.waitForDiagnostics(uri, DIAGNOSTIC_TIMEOUT_MS);
     client.notify('textDocument/didOpen', { textDocument: { uri, languageId: 'yaml', version: 1, text } });
-    const codes = (await ready).map((item) => String(item.code)).sort();
+    const codes = (await ready).map((item) => `${item.severity} ${item.code}`).sort();
     if (codes.join() !== expected.join()) throw new Error(`Gateway listener for ${hostname} with tls ${tls}: expected [${expected}], got [${codes}]`);
   }
   return `${cases.length} Gateway API listeners checked`;
