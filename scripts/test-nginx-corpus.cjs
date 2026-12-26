@@ -107,17 +107,20 @@ async function main() {
 
   const conversions = await checkAccessConversions(client);
   const gateway = await checkGatewayListeners(client);
+  const edits = await checkEdits(client);
 
   await client.request('shutdown', null);
   client.notify('exit');
   await client.close();
   const summary = [...diagnosticsByCode].sort((a, b) => a[0].localeCompare(b[0])).map(([code, count]) => `${code}=${count}`).join(', ');
-  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms; ${conversions}; ${gateway}.`);
+  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms; ${conversions}; ${gateway}; ${edits}.`);
   if (process.env.CORPUS_VERBOSE === '1') console.log(diagnosticDetails.sort().join('\n'));
 }
 
 /** The last bundled server whose Caddy and Traefik conversions dropped access rules. */
 const LAST_OPEN_CONVERTER = '0.10.9';
+/** The last bundled server whose rename left configs answering 502 and whose formatter flattened aligned lines. */
+const LAST_UNSAFE_EDITS = '0.10.9';
 /** The last bundled server that rejected multi-label wildcard matches and listeners with only tls.options. */
 const LAST_STRICT_GATEWAY = '0.10.9';
 
@@ -189,6 +192,30 @@ async function checkAccessConversions(client) {
     }
   }
   return `${Object.keys(servers).length} access rules kept in conversions`;
+}
+
+/** Rename an upstream that a map feeds to proxy_pass, and format an aligned log_format. */
+async function checkEdits(client) {
+  const version = bundledServerVersion();
+  if (isAtMost(version, LAST_UNSAFE_EDITS)) {
+    return `rename and format not checked: server ${version} breaks them`;
+  }
+  const uri = pathToFileURL(path.join(CORPUS, 'edits.conf')).href;
+  const text = `log_format main '$remote_addr '
+                '$status';
+upstream corpus_app { server 127.0.0.1; }
+map $arg_v $corpus_target { default corpus_app; }
+server { location / { proxy_pass http://$corpus_target; } }
+`;
+  const ready = client.waitForDiagnostics(uri, DIAGNOSTIC_TIMEOUT_MS);
+  client.notify('textDocument/didOpen', { textDocument: { uri, languageId: 'nginx', version: 1, text } });
+  await ready;
+  const renamed = await client.request('textDocument/rename', { textDocument: { uri }, position: { line: 2, character: 10 }, newName: 'corpus_web' });
+  const lines = renamed.changes[uri].map((edit) => edit.range.start.line).sort();
+  if (lines.join() !== '2,3') throw new Error(`Rename changed lines ${lines.join()} instead of the upstream and the map value`);
+  const formatted = await client.request('textDocument/formatting', { textDocument: { uri }, options: { tabSize: 4, insertSpaces: true } });
+  if (formatted.length > 0) throw new Error(`Format moved aligned lines:\n${JSON.stringify(formatted)}`);
+  return 'rename and format kept the config working';
 }
 
 class LspClient {
