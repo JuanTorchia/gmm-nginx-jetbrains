@@ -106,22 +106,67 @@ async function main() {
   if (largeMs >= LARGE_FILE_BUDGET_MS) throw new Error(`5,001+ line diagnostics took ${largeMs.toFixed(0)} ms (budget ${LARGE_FILE_BUDGET_MS} ms)`);
 
   const conversions = await checkAccessConversions(client);
+  const gateway = await checkGatewayListeners(client);
 
   await client.request('shutdown', null);
   client.notify('exit');
   await client.close();
   const summary = [...diagnosticsByCode].sort((a, b) => a[0].localeCompare(b[0])).map(([code, count]) => `${code}=${count}`).join(', ');
-  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms; ${conversions}.`);
+  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms; ${conversions}; ${gateway}.`);
   if (process.env.CORPUS_VERBOSE === '1') console.log(diagnosticDetails.sort().join('\n'));
 }
 
 /** The last bundled server whose Caddy and Traefik conversions dropped access rules. */
 const LAST_OPEN_CONVERTER = '0.10.9';
+/** The last bundled server that rejected multi-label wildcard matches and listeners with only tls.options. */
+const LAST_STRICT_GATEWAY = '0.10.9';
+
+function bundledServerVersion() {
+  return /^nginxServerVersion=(.+)$/m.exec(fs.readFileSync(path.join(ROOT, 'gradle.properties'), 'utf8'))[1].trim();
+}
+
+function isAtMost(version, limit) {
+  return version.localeCompare(limit, undefined, { numeric: true }) <= 0;
+}
+
+/** Check that valid Gateway API listeners and routes get no diagnostics, and that mismatched ones still do. */
+async function checkGatewayListeners(client) {
+  const version = bundledServerVersion();
+  if (isAtMost(version, LAST_STRICT_GATEWAY)) return `Gateway API listeners not checked: server ${version} rejects valid ones`;
+  const cases = [
+    { hostname: 'foo.test.example.com', tls: '{ certificateRefs: [{ name: edge }] }', expected: [] },
+    { hostname: '*.test.example.com', tls: '{ options: { example.com/certificate: edge } }', expected: [] },
+    { hostname: 'example.com', tls: '{ options: {} }', expected: ['gateway-hostname-not-covered', 'gateway-tls-certificate-required'] },
+  ];
+  for (const [index, { hostname, tls, expected }] of cases.entries()) {
+    const uri = pathToFileURL(path.join(CORPUS, `gateway-${index}.yaml`)).href;
+    const text = `apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata: { name: edge-${index} }
+spec:
+  gatewayClassName: example
+  listeners:
+    - { name: secure, hostname: "*.example.com", protocol: HTTPS, port: 443, tls: ${tls} }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: { name: app-${index} }
+spec:
+  parentRefs: [{ name: edge-${index} }]
+  hostnames: ["${hostname}"]
+`;
+    const ready = client.waitForDiagnostics(uri, DIAGNOSTIC_TIMEOUT_MS);
+    client.notify('textDocument/didOpen', { textDocument: { uri, languageId: 'yaml', version: 1, text } });
+    const codes = (await ready).map((item) => String(item.code)).sort();
+    if (codes.join() !== expected.join()) throw new Error(`Gateway listener for ${hostname} with tls ${tls}: expected [${expected}], got [${codes}]`);
+  }
+  return `${cases.length} Gateway API listeners checked`;
+}
 
 /** Convert locations nginx blocks and check that the bundled server keeps them blocked. */
 async function checkAccessConversions(client) {
-  const version = /^nginxServerVersion=(.+)$/m.exec(fs.readFileSync(path.join(ROOT, 'gradle.properties'), 'utf8'))[1].trim();
-  if (version.localeCompare(LAST_OPEN_CONVERTER, undefined, { numeric: true }) <= 0) {
+  const version = bundledServerVersion();
+  if (isAtMost(version, LAST_OPEN_CONVERTER)) {
     return `access rule conversions not checked: server ${version} drops them`;
   }
   const proxy = 'proxy_pass http://127.0.0.1:9000;';
