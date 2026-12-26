@@ -4,6 +4,7 @@ All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are d
 
 ## Next release
 
+- Check that upstream rename and formatting keep configs working, starting with the first bundled server after 0.10.9.
 - Check that conversions to Caddy and Traefik keep access rules, starting with the first bundled server after 0.10.9.
 - Check that valid Gateway API wildcard hostnames and TLS listeners get no errors, starting with the first bundled server after 0.10.9.
 - Bundle the published NGINX Config language server and grammar 0.10.9.
