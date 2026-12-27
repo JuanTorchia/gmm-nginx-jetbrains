@@ -108,12 +108,13 @@ async function main() {
   const conversions = await checkAccessConversions(client);
   const gateway = await checkGatewayListeners(client);
   const edits = await checkEdits(client);
+  const redirects = await checkRedirectAction(client);
 
   await client.request('shutdown', null);
   client.notify('exit');
   await client.close();
   const summary = [...diagnosticsByCode].sort((a, b) => a[0].localeCompare(b[0])).map(([code, count]) => `${code}=${count}`).join(', ');
-  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms; ${conversions}; ${gateway}; ${edits}.`);
+  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms; ${conversions}; ${gateway}; ${edits}; ${redirects}.`);
   if (process.env.CORPUS_VERBOSE === '1') console.log(diagnosticDetails.sort().join('\n'));
 }
 
@@ -121,6 +122,8 @@ async function main() {
 const LAST_OPEN_CONVERTER = '0.10.9';
 /** The last bundled server whose rename left configs answering 502 and whose formatter flattened aligned lines. */
 const LAST_UNSAFE_EDITS = '0.10.9';
+/** The last bundled server that offered an HTTP redirect server in stream and mail. */
+const LAST_REDIRECT_ANYWHERE = '0.10.9';
 /** The last bundled server that rejected multi-label wildcard matches and listeners with only tls.options. */
 const LAST_STRICT_GATEWAY = '0.10.9';
 
@@ -216,6 +219,25 @@ server { location / { proxy_pass http://$corpus_target; } }
   const formatted = await client.request('textDocument/formatting', { textDocument: { uri }, options: { tabSize: 4, insertSpaces: true } });
   if (formatted.length > 0) throw new Error(`Format moved aligned lines:\n${JSON.stringify(formatted)}`);
   return 'rename and format kept the config working';
+}
+
+/** Offer the HTTP to HTTPS redirect server in http only: nginx rejects it in stream and mail. */
+async function checkRedirectAction(client) {
+  const version = bundledServerVersion();
+  if (isAtMost(version, LAST_REDIRECT_ANYWHERE)) return `redirect action not checked: server ${version} offers it in stream and mail`;
+  const bodies = { http: 'root /srv;', stream: 'proxy_pass backend;', mail: 'protocol imap;' };
+  for (const [context, body] of Object.entries(bodies)) {
+    const uri = pathToFileURL(path.join(CORPUS, `redirect-${context}.conf`)).href;
+    const text = `events {}\n${context} {\nserver {\nlisten 443 ssl;\nserver_name example.com;\n${body}\n}\n}\n`;
+    const ready = client.waitForDiagnostics(uri, DIAGNOSTIC_TIMEOUT_MS);
+    client.notify('textDocument/didOpen', { textDocument: { uri, languageId: 'nginx', version: 1, text } });
+    await ready;
+    const position = { line: 3, character: 0 };
+    const actions = await client.request('textDocument/codeAction', { textDocument: { uri }, range: { start: position, end: position }, context: { diagnostics: [] } });
+    const offered = actions.some((action) => action.title.startsWith('Add HTTP to HTTPS redirect'));
+    if (offered !== (context === 'http')) throw new Error(`The HTTP to HTTPS redirect is ${offered ? 'offered' : 'missing'} in ${context}`);
+  }
+  return 'redirect action offered in http only';
 }
 
 class LspClient {

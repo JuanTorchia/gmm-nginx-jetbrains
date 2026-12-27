@@ -4,6 +4,8 @@ All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are d
 
 ## Next release
 
+- Check that the HTTP to HTTPS redirect action is offered in `http` only, not in `stream` or `mail`, starting with the first
+  bundled server after 0.10.9.
 - Check that upstream rename and formatting keep configs working, starting with the first bundled server after 0.10.9.
 - Check that conversions to Caddy and Traefik keep access rules, starting with the first bundled server after 0.10.9.
 - Check that valid Gateway API wildcard hostnames get no errors and TLS listeners with only `tls.options` get a warning, starting with the first bundled server after 0.10.9.
