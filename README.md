@@ -8,7 +8,7 @@
 [![Bundled server drift](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/server-pin-check.yml/badge.svg)](https://github.com/JuanTorchia/gmm-nginx-jetbrains/actions/workflows/server-pin-check.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**nginx configuration support that actually lints, free, for IntelliJ IDEA, PyCharm and other JetBrains IDEs.**
+**Free nginx configuration linter with no telemetry, for IntelliJ IDEA, PyCharm and other JetBrains IDEs.**
 Catch the mistakes `nginx -t` would refuse (a directive in the wrong block, the wrong number of arguments,
 `proxy_pass` without a scheme, an unclosed `{`) while you type, with the nginx.org documentation one hover away.
 
