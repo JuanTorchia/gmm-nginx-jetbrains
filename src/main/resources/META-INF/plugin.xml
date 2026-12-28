@@ -5,7 +5,9 @@
     <category>Network</category>
 
     <description><![CDATA[
-    NGINX configuration linter and language support for <code>nginx.conf</code>, <code>sites-available</code> and
+    Free NGINX configuration linter with no telemetry.
+    <br/><br/>
+    Language support for <code>nginx.conf</code>, <code>sites-available</code> and
     <code>conf.d</code> files. It catches the mistakes <code>nginx -t</code> would refuse (a directive in the wrong
     block, the wrong number of arguments, <code>proxy_pass</code> without a scheme, an unclosed <code>{</code>) while
     you type, with the official nginx.org documentation one hover away.

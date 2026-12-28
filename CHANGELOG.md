@@ -12,6 +12,7 @@ All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are d
 - Bundle the published NGINX Config language server and grammar 0.10.9.
 - Document the Monday stable-release limit, release-candidate quality evidence and current EAP status.
 - New plugin icon, part of the shared GMM icon set.
+- Say in the first line of the Marketplace description that the plugin is free and has no telemetry.
 
 ## 0.4.7 - 2026-12-20
 
