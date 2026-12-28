@@ -102,9 +102,61 @@
     ]]></description>
 
     <change-notes><![CDATA[
-    <b>Next release</b>
+    <b>0.5.0</b>
+    <br/>
+    If you deployed a config converted to Caddy or Traefik that relies on access rules, convert it again and review the result.<br/>
+    <i>Added</i>
     <ul>
-      <li>Bundles the published NGINX Config language server and grammar 0.10.9.</li>
+      <li>Unknown directives suggest the closest valid name, such as <code>proxy_pas</code> →
+          <code>proxy_pass</code>, with a quick fix that changes only the name.</li>
+    </ul>
+    <i>Changed</i>
+    <ul>
+      <li>Conversions to Caddy and Traefik deny the requests covered by an access rule they cannot express, such
+          as <code>auth_request</code>, <code>auth_jwt</code> or <code>ssl_verify_client</code>, and leave a
+          <code>TODO</code>. Before, the location was proxied without the rule.</li>
+      <li>Bundle NGINX Config language server and grammar 0.11.0, with updated nginx.org directive
+          documentation.</li>
+      <li>New plugin icon.</li>
+    </ul>
+    <i>Fixed: conversions to Caddy and Traefik</i>
+    <ul>
+      <li>Locations nginx blocks no longer end up open. <code>allow</code>/<code>deny</code>,
+          <code>limit_except</code>, <code>internal</code>, <code>satisfy</code>, <code>if (...) { return 403;
+          }</code> and a <code>return</code> in the server are converted, including rules inherited from
+          <code>server</code> or <code>http</code>.</li>
+      <li>Regex deny rules such as <code>location ~ \.php$ { return 403; }</code> work in Caddy, and converted
+          locations follow nginx's precedence.</li>
+      <li>A regex that Caddy and Traefik cannot run becomes a <code>TODO</code> instead of a config that does
+          not load.</li>
+      <li><code>proxy_pass http://backend/;</code> in a prefix location removes the prefix.</li>
+      <li>Redirects keep their status and regex captures. A redirect with a variable that cannot be resolved
+          becomes a <code>TODO</code>.</li>
+      <li>Traefik routes that combine middleware types, such as <code>add_header</code> with <code>gzip</code>,
+          no longer answer 404.</li>
+    </ul>
+    <i>Fixed: rename, refactorings and formatting</i>
+    <ul>
+      <li>Renaming an upstream also updates names that reach a <code>*_pass</code> through <code>set</code>,
+          <code>map</code>, <code>geo</code> or <code>split_clients</code>. If a name is built from parts, such
+          as <code>http://app_$color</code>, the rename is refused.</li>
+      <li>Inlining an include keeps the directives and comments on the same line. Extracting to an include moves
+          only the selected lines and is offered only where nginx would load the new file. Both leave multi-line
+          strings and Lua code unchanged.</li>
+      <li>The HTTP to HTTPS redirect action is no longer offered in <code>stream</code> or <code>mail</code>,
+          where nginx rejects the redirect.</li>
+      <li>Reformat Code keeps the alignment of continuation lines, as in a multi-line
+          <code>log_format</code>.</li>
+    </ul>
+    <i>Fixed: Kubernetes</i>
+    <ul>
+      <li><code>HTTPRoute</code> drafts in the ingress-nginx Migration Report no longer send one host to the
+          backend of another. Named ports and <code>defaultBackend</code> are resolved, and comments list what
+          each draft does not translate.</li>
+      <li>A Gateway API wildcard hostname such as <code>*.example.com</code> covers names with more than one
+          extra label, such as <code>foo.test.example.com</code>.</li>
+      <li>A Gateway API TLS listener with <code>tls.options</code> and no <code>certificateRefs</code> gets a
+          warning instead of an error.</li>
     </ul>
     <b>0.4.7</b>
     <ul>

@@ -4,15 +4,52 @@ All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are d
 
 ## Next release
 
-- Check that the HTTP to HTTPS redirect action is offered in `http` only, not in `stream` or `mail`, starting with the first
-  bundled server after 0.10.9.
-- Check that upstream rename and formatting keep configs working, starting with the first bundled server after 0.10.9.
-- Check that conversions to Caddy and Traefik keep access rules, starting with the first bundled server after 0.10.9.
-- Check that valid Gateway API wildcard hostnames get no errors and TLS listeners with only `tls.options` get a warning, starting with the first bundled server after 0.10.9.
-- Bundle the published NGINX Config language server and grammar 0.10.9.
-- Document the Monday stable-release limit, release-candidate quality evidence and current EAP status.
-- New plugin icon, part of the shared GMM icon set.
-- Say in the first line of the Marketplace description that the plugin is free and has no telemetry.
+## 0.5.0 - 2026-12-28
+
+If you deployed a config converted to Caddy or Traefik that relies on access rules, convert it again and review the result.
+
+### Added
+
+- Unknown directives suggest the closest valid name, such as `proxy_pas` → `proxy_pass`, with a quick fix that changes
+  only the name.
+
+### Changed
+
+- Conversions to Caddy and Traefik deny the requests covered by an access rule they cannot express, such as
+  `auth_request`, `auth_jwt` or `ssl_verify_client`, and leave a `TODO`. Before, the location was proxied without the rule.
+- Bundle NGINX Config language server and grammar 0.11.0, with updated nginx.org directive documentation.
+- New plugin icon.
+
+### Fixed
+
+#### Conversions to Caddy and Traefik
+
+- Locations nginx blocks no longer end up open. `allow`/`deny`, `limit_except`, `internal`, `satisfy`,
+  `if (...) { return 403; }` and a `return` in the server are converted, including rules inherited from `server` or `http`.
+- Regex deny rules such as `location ~ \.php$ { return 403; }` work in Caddy, and converted locations follow nginx's
+  precedence.
+- A regex that Caddy and Traefik cannot run becomes a `TODO` instead of a config that does not load.
+- `proxy_pass http://backend/;` in a prefix location removes the prefix.
+- Redirects keep their status and regex captures. A redirect with a variable that cannot be resolved becomes a `TODO`.
+- Traefik routes that combine middleware types, such as `add_header` with `gzip`, no longer answer 404.
+
+#### Rename, refactorings and formatting
+
+- Renaming an upstream also updates names that reach a `*_pass` through `set`, `map`, `geo` or `split_clients`. If a
+  name is built from parts, such as `http://app_$color`, the rename is refused.
+- Inlining an include keeps the directives and comments on the same line. Extracting to an include moves only the
+  selected lines and is offered only where nginx would load the new file. Both leave multi-line strings and Lua code
+  unchanged.
+- The HTTP to HTTPS redirect action is no longer offered in `stream` or `mail`, where nginx rejects the redirect.
+- Reformat Code keeps the alignment of continuation lines, as in a multi-line `log_format`.
+
+#### Kubernetes
+
+- `HTTPRoute` drafts in the ingress-nginx Migration Report no longer send one host to the backend of another. Named
+  ports and `defaultBackend` are resolved, and comments list what each draft does not translate.
+- A Gateway API wildcard hostname such as `*.example.com` covers names with more than one extra label, such as
+  `foo.test.example.com`.
+- A Gateway API TLS listener with `tls.options` and no `certificateRefs` gets a warning instead of an error.
 
 ## 0.4.7 - 2026-12-20
 
