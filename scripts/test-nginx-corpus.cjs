@@ -106,6 +106,7 @@ async function main() {
   if (largeMs >= LARGE_FILE_BUDGET_MS) throw new Error(`5,001+ line diagnostics took ${largeMs.toFixed(0)} ms (budget ${LARGE_FILE_BUDGET_MS} ms)`);
 
   const conversions = await checkAccessConversions(client);
+  const sockets = await checkSocketConversions(client);
   const gateway = await checkGatewayListeners(client);
   const edits = await checkEdits(client);
   const redirects = await checkRedirectAction(client);
@@ -114,12 +115,14 @@ async function main() {
   client.notify('exit');
   await client.close();
   const summary = [...diagnosticsByCode].sort((a, b) => a[0].localeCompare(b[0])).map(([code, count]) => `${code}=${count}`).join(', ');
-  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms; ${conversions}; ${gateway}; ${edits}; ${redirects}.`);
+  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms; ${conversions}; ${sockets}; ${gateway}; ${edits}; ${redirects}.`);
   if (process.env.CORPUS_VERBOSE === '1') console.log(diagnosticDetails.sort().join('\n'));
 }
 
 /** The last bundled server whose Caddy and Traefik conversions dropped access rules. */
 const LAST_OPEN_CONVERTER = '0.10.9';
+/** The last bundled server whose Caddy and Traefik conversions lost the path of a Unix socket. */
+const LAST_WITHOUT_SOCKETS = '0.11.0';
 /** The last bundled server whose rename left configs answering 502 and whose formatter flattened aligned lines. */
 const LAST_UNSAFE_EDITS = '0.10.9';
 /** The last bundled server that offered an HTTP redirect server in stream and mail. */
@@ -195,6 +198,27 @@ async function checkAccessConversions(client) {
     }
   }
   return `${Object.keys(servers).length} access rules kept in conversions`;
+}
+
+/** Convert proxies to a Unix socket: Caddy keeps the path, and Traefik, which cannot reach a socket, denies the route. */
+async function checkSocketConversions(client) {
+  const version = bundledServerVersion();
+  if (isAtMost(version, LAST_WITHOUT_SOCKETS)) return `Unix socket conversions not checked: server ${version} loses the path`;
+  const sources = {
+    direct: 'server {\nlocation / { proxy_pass http://unix:/run/app.sock; }\n}\n',
+    upstream: 'upstream app { server unix:/run/app.sock; }\nserver {\nlocation / { proxy_pass http://app; }\n}\n',
+  };
+  for (const [name, text] of Object.entries(sources)) {
+    const uri = pathToFileURL(path.join(CORPUS, `socket-${name}.conf`)).href;
+    const ready = client.waitForDiagnostics(uri, DIAGNOSTIC_TIMEOUT_MS);
+    client.notify('textDocument/didOpen', { textDocument: { uri, languageId: 'nginx', version: 1, text } });
+    await ready;
+    for (const [command, expected] of [['nginx.convertServerToCaddy', /^ +reverse_proxy unix\/\/run\/app\.sock$/m], ['nginx.convertServerToTraefik', /^ +- "nginx-deny"$/m]]) {
+      const { content } = await client.request('workspace/executeCommand', { command, arguments: [{ uri }] });
+      if (!expected.test(content) || /url: .*unix:/.test(content)) throw new Error(`${command} loses the socket of the "${name}" proxy:\n${content}`);
+    }
+  }
+  return `${Object.keys(sources).length} Unix socket proxies converted`;
 }
 
 /** Rename an upstream that a map feeds to proxy_pass, and format an aligned log_format. */
