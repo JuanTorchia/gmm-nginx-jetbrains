@@ -4,6 +4,8 @@ All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are d
 
 ## Next release
 
+- Check that conversions to Caddy and Traefik handle Unix sockets, starting with the first bundled server after 0.11.0.
+
 ## 0.5.0 - 2026-12-28
 
 If you deployed a config converted to Caddy or Traefik that relies on access rules, convert it again and review the result.
