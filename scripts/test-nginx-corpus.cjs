@@ -110,12 +110,13 @@ async function main() {
   const gateway = await checkGatewayListeners(client);
   const edits = await checkEdits(client);
   const redirects = await checkRedirectAction(client);
+  const structure = await checkStructure(client);
 
   await client.request('shutdown', null);
   client.notify('exit');
   await client.close();
   const summary = [...diagnosticsByCode].sort((a, b) => a[0].localeCompare(b[0])).map(([code, count]) => `${code}=${count}`).join(', ');
-  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms; ${conversions}; ${sockets}; ${gateway}; ${edits}; ${redirects}.`);
+  console.log(`Corpus: ${exampleSpecs.length} documented examples and ${manifest.files.length} pinned files, ${diagnosticCount} expected lint findings (${summary || 'none'}); startup ${startupMs.toFixed(0)} ms; 5,001+ lines ${largeMs.toFixed(0)} ms; ${conversions}; ${sockets}; ${gateway}; ${edits}; ${redirects}; ${structure}.`);
   if (process.env.CORPUS_VERBOSE === '1') console.log(diagnosticDetails.sort().join('\n'));
 }
 
@@ -129,6 +130,8 @@ const LAST_UNSAFE_EDITS = '0.10.9';
 const LAST_REDIRECT_ANYWHERE = '0.10.9';
 /** The last bundled server that rejected multi-label wildcard matches and listeners with only tls.options. */
 const LAST_STRICT_GATEWAY = '0.10.9';
+/** The last bundled server that missed duplicates, invalid nesting and undefined names. */
+const LAST_WITHOUT_STRUCTURE = '0.11.0';
 
 function bundledServerVersion() {
   return /^nginxServerVersion=(.+)$/m.exec(fs.readFileSync(path.join(ROOT, 'gradle.properties'), 'utf8'))[1].trim();
@@ -170,6 +173,34 @@ spec:
     if (codes.join() !== expected.join()) throw new Error(`Gateway listener for ${hostname} with tls ${tls}: expected [${expected}], got [${codes}]`);
   }
   return `${cases.length} Gateway API listeners checked`;
+}
+
+/** Report the duplicates, nesting and undefined names `nginx -t` rejects, and nothing in a config it accepts. */
+async function checkStructure(client) {
+  const version = bundledServerVersion();
+  if (isAtMost(version, LAST_WITHOUT_STRUCTURE)) return `duplicates and undefined names not checked: server ${version} misses them`;
+  const http = (body) => `events {}\nhttp {\n${body}\n}\n`;
+  const server = (body) => http(`server {\nlisten 8080;\n${body}\n}`);
+  const cases = [
+    { text: server('location /a { return 204; }\nlocation /a { return 204; }'), expected: 'duplicate-location' },
+    { text: http('upstream structure_app { server 127.0.0.1; }\nupstream structure_app { server 127.0.0.1; }\nserver { location / { proxy_pass http://structure_app; } }'), expected: 'duplicate-upstream' },
+    { text: http('server { listen 8080 default_server; }\nserver { listen 8080 default_server; }'), expected: 'duplicate-listen' },
+    { text: server('root /a;\nroot /b;'), expected: 'duplicate-directive' },
+    { text: server('location ~ /a { proxy_pass http://127.0.0.1/b; }'), expected: 'proxy-pass-uri' },
+    { text: server('location /a { location /b { return 204; } }'), expected: 'nested-location' },
+    { text: server('return 200 $structure_missing;'), expected: 'unknown-variable' },
+    { text: server('limit_req zone=structure_missing;'), expected: 'unknown-zone' },
+    { text: server('access_log /dev/null structure_missing;'), expected: 'unknown-log-format' },
+    { text: server('add_header X-A 1;\nadd_header X-A 2;\nlocation /a { location /a/b { return 204; } }\nlocation = /a { return 204; }') },
+  ];
+  for (const [index, { text, expected }] of cases.entries()) {
+    const uri = pathToFileURL(path.join(CORPUS, `structure-${index}.conf`)).href;
+    const ready = client.waitForDiagnostics(uri, DIAGNOSTIC_TIMEOUT_MS);
+    client.notify('textDocument/didOpen', { textDocument: { uri, languageId: 'nginx', version: 1, text } });
+    const codes = [...new Set((await ready).map((item) => String(item.code)))];
+    if (codes.join() !== (expected ?? '')) throw new Error(`Expected [${expected ?? ''}], got [${codes}] in:\n${text}`);
+  }
+  return `${cases.length} structure cases checked`;
 }
 
 /** Convert locations nginx blocks and check that the bundled server keeps them blocked. */

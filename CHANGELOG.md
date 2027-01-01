@@ -5,6 +5,8 @@ All notable changes to NGINX Configuration Linter (GMM) for JetBrains IDEs are d
 ## Next release
 
 - Check that conversions to Caddy and Traefik handle Unix sockets, starting with the first bundled server after 0.11.0.
+- Check that duplicates, invalid nesting and undefined names `nginx -t` rejects are reported, starting with the same
+  server.
 
 ## 0.5.0 - 2026-12-28
 
